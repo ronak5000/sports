@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APEX SPORTS | Sign In, Registration & Fan Personalization</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            canvas: '#F8FAFC',
+                            surface: '#FFFFFF',
+                            subtle: '#F1F5F9',
+                            border: '#E2E8F0',
+                            ink: '#0F172A',
+                            secondary: '#475569',
+                            muted: '#64748B',
+                            royal: '#1D4ED8',
+                            emerald: '#059669',
+                            crimson: '#DC2626',
+                            amber: '#D97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Strict tabular figures for counts, timers, streaks, and stats */
+        .tabular-nums-data {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="bg-brand-canvas text-brand-ink font-sans antialiased selection:bg-brand-royal selection:text-white">
+
+    <!-- ==================== 1. STICKY TOP EDITORIAL HEADER ==================== -->
+    <header class="bg-brand-surface/95 backdrop-blur-md border-b border-brand-border sticky top-0 z-40 shadow-2xs">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo & Primary Navigation -->
+            <div class="flex items-center gap-8">
+                <a href="index.html" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-royal to-blue-800 flex items-center justify-center shadow-md shadow-blue-600/20 group-hover:scale-105 transition">
+                        <i data-lucide="zap" class="w-5 h-5 text-white fill-white"></i>
+                    </div>
+                    <div class="font-display font-bold text-xl tracking-tight text-brand-ink">
+                        APEX<span class="text-brand-royal">SPORTS</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-1" aria-label="Primary Navigation">
+                    <a href="index.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-secondary hover:text-brand-ink hover:bg-brand-subtle transition">Home</a>
+                    <a href="scores.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-secondary hover:text-brand-ink hover:bg-brand-subtle transition">Live Scores</a>
+                    <a href="news.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-secondary hover:text-brand-ink hover:bg-brand-subtle transition">News</a>
+                    <a href="standings.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-secondary hover:text-brand-ink hover:bg-brand-subtle transition">Standings</a>
+                    <a href="teams.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-secondary hover:text-brand-ink hover:bg-brand-subtle transition">Teams</a>
+                </nav>
+            </div>
+
+            <!-- Right Controls: Live TV Modal Trigger, Account Pill / Auth Link, Mobile Menu -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <button onclick="openLiveTvModal()" class="flex items-center gap-1.5 bg-brand-crimson hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-2xs transition cursor-pointer">
+                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                    <span>LIVE TV</span>
+                    <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+                </button>
+
+                <a href="auth.html" id="header-account-pill" class="hidden sm:inline-flex items-center gap-2 bg-blue-50 border border-blue-200 text-brand-royal text-xs font-bold px-3.5 py-2 rounded-full transition">
+                    <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                    <span id="header-account-label">Account</span>
+                </a>
+
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg bg-brand-subtle border border-brand-border text-brand-ink hover:bg-slate-200 cursor-pointer" aria-label="Toggle Navigation Menu">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-nav" class="hidden md:hidden bg-brand-surface border-t border-brand-border px-4 py-3 space-y-2 shadow-lg">
+            <div class="grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+                <a href="index.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Home</a>
+                <a href="scores.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Live Scores</a>
+                <a href="news.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">News</a>
+                <a href="standings.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Standings</a>
+                <a href="teams.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Teams</a>
+                <a href="auth.html" class="bg-blue-50 border border-blue-200 py-2 rounded-lg text-brand-royal font-bold">Account</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 2. COMPACT MINI LIVE SCORE TICKER STRIP ==================== -->
+    <div class="bg-brand-surface border-b border-brand-border text-xs tabular-nums-data">
+        <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-3 overflow-x-auto">
+            <a href="scores.html" class="shrink-0 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-brand-crimson bg-red-50 border border-red-200 px-2.5 py-1 rounded-full hover:bg-red-100 transition">
+                <span class="w-2 h-2 rounded-full bg-brand-crimson animate-ping"></span>
+                LIVE SCORES
+            </a>
+            <div class="flex items-center gap-2.5 overflow-x-auto flex-1">
+                <a href="scores.html" class="shrink-0 bg-brand-subtle hover:bg-blue-50 border border-brand-border rounded-lg px-3 py-1 flex items-center gap-2 transition">
+                    <span class="font-extrabold text-[10px] text-brand-royal">TEST</span>
+                    <span class="font-bold text-brand-ink">IND 248/4</span>
+                    <span class="text-brand-muted">vs AUS 290 & 185</span>
+                    <span class="text-[10px] font-bold text-brand-crimson">● LIVE</span>
+                </a>
+                <a href="scores.html" class="shrink-0 bg-brand-subtle hover:bg-blue-50 border border-brand-border rounded-lg px-3 py-1 flex items-center gap-2 transition">
+                    <span class="font-extrabold text-[10px] text-brand-royal">EPL</span>
+                    <span class="font-bold text-brand-ink">ARS 2 - 2 LIV</span>
+                    <span class="text-[10px] font-bold text-brand-crimson">● 76'</span>
+                </a>
+                <a href="scores.html" class="shrink-0 bg-brand-subtle hover:bg-blue-50 border border-brand-border rounded-lg px-3 py-1 flex items-center gap-2 transition">
+                    <span class="font-extrabold text-[10px] text-brand-royal">NBA</span>
+                    <span class="font-bold text-brand-ink">LAL 114 - 111 BOS</span>
+                    <span class="text-[10px] font-bold text-brand-crimson">● Q4</span>
+                </a>
+                <a href="scores.html" class="shrink-0 bg-brand-subtle hover:bg-blue-50 border border-brand-border rounded-lg px-3 py-1 flex items-center gap-2 transition">
+                    <span class="font-extrabold text-[10px] text-brand-royal">ATP</span>
+                    <span class="font-bold text-brand-ink">ALCARAZ 6-4, 4-6, 6-5 SINNER</span>
+                    <span class="text-[10px] font-bold text-brand-crimson">● SET 3</span>
+                </a>
+            </div>
+            <a href="scores.html" class="shrink-0 hidden sm:inline-flex items-center gap-1 font-bold text-brand-royal hover:underline">
+                Match Center <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- ==================== 3. PAGE HEADER BANNER ==================== -->
+    <section class="bg-brand-surface border-b border-brand-border">
+        <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-brand-ink tracking-tight">
+                        ApexSports Fan Account & Feed Hub
+                    </h1>
+                    <span id="session-status-badge" class="bg-blue-50 border border-blue-200 text-brand-royal text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+                        GUEST PREVIEW
+                    </span>
+                </div>
+                <p class="text-xs sm:text-sm text-brand-secondary mt-1">
+                    Sign in to sync favorite teams, customize live match alerts, and manage your reading list across ApexSports.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-3 text-xs bg-brand-subtle border border-brand-border rounded-xl px-3.5 py-2 tabular-nums-data self-start md:self-auto">
+                <i data-lucide="bookmark" class="w-4 h-4 text-brand-royal"></i>
+                <span>Saved Articles: <strong id="saved-articles-count" class="text-brand-ink">0</strong></span>
+                <span class="text-slate-300">|</span>
+                <span>Followed Teams: <strong id="followed-teams-count" class="text-brand-emerald">0</strong></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. MAIN WORKSPACE: SIGNED-OUT SPLIT VIEW & SIGNED-IN PROFILE ==================== -->
+    <main class="max-w-7xl mx-auto px-4 py-7">
+
+        <!-- VIEW A: SIGNED-IN FAN PROFILE DASHBOARD (Shown when authenticated) -->
+        <section id="signed-in-view" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Left 8 Cols: Member Card, Followed Teams & Alert Preferences -->
+                <div class="lg:col-span-8 bg-brand-surface border border-brand-border rounded-2xl p-6 shadow-sm space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-brand-border">
+                        <div class="flex items-center gap-4">
+                            <!-- Crisp Inline SVG Member Avatar -->
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-royal to-blue-800 flex items-center justify-center text-white shadow-sm shrink-0" aria-hidden="true">
+                                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h2 id="profile-display-name" class="font-display text-xl sm:text-2xl font-bold text-brand-ink">Aarav Sharma</h2>
+                                    <span id="profile-tier-badge" class="bg-emerald-50 border border-emerald-200 text-brand-emerald text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+                                        APEX FAN MEMBER
+                                    </span>
+                                </div>
+                                <p id="profile-handle-email" class="text-xs text-brand-secondary mt-0.5">@aarav_apex • aarav.sharma@example.com</p>
+                            </div>
+                        </div>
+
+                        <button onclick="handleSignOut()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-subtle hover:bg-red-50 border border-brand-border hover:border-red-200 text-xs font-bold text-brand-ink hover:text-brand-crimson transition self-start sm:self-auto cursor-pointer">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                            <span>Sign Out</span>
+                        </button>
+                    </div>
+
+                    <!-- Profile Metrics Strip -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center tabular-nums-data">
+                        <div class="bg-brand-subtle/70 border border-brand-border rounded-xl p-3.5">
+                            <div id="stat-fav-sports" class="font-display font-extrabold text-xl text-brand-royal">2</div>
+                            <div class="text-[10px] font-extrabold uppercase text-brand-muted mt-0.5">Favorite Sports</div>
+                        </div>
+                        <div class="bg-brand-subtle/70 border border-brand-border rounded-xl p-3.5">
+                            <div id="stat-fav-teams" class="font-display font-extrabold text-xl text-brand-emerald">3</div>
+                            <div class="text-[10px] font-extrabold uppercase text-brand-muted mt-0.5">Followed Teams</div>
+                        </div>
+                        <div class="bg-brand-subtle/70 border border-brand-border rounded-xl p-3.5">
+                            <div id="stat-saved-news" class="font-display font-extrabold text-xl text-brand-ink">0</div>
+                            <div class="text-[10px] font-extrabold uppercase text-brand-muted mt-0.5">Saved Stories</div>
+                        </div>
+                        <div class="bg-brand-subtle/70 border border-brand-border rounded-xl p-3.5">
+                            <div id="stat-active-alerts" class="font-display font-extrabold text-xl text-brand-amber">2</div>
+                            <div class="text-[10px] font-extrabold uppercase text-brand-muted mt-0.5">Active Alerts</div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Teams & Sports Summary -->
+                    <div class="space-y-2.5">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-brand-muted">Your Followed Teams & Sports</div>
+                        <div id="profile-teams-chips" class="flex flex-wrap gap-2"></div>
+                        <div id="profile-sports-chips" class="flex flex-wrap gap-1.5 pt-1"></div>
+                    </div>
+
+                    <!-- Active Alert Settings Summary -->
+                    <div class="bg-brand-subtle/60 border border-brand-border rounded-xl p-4 space-y-2 text-xs">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-brand-ink">Configured Broadcast & Ticker Preferences</div>
+                        <div id="profile-preferences-summary" class="text-brand-secondary space-y-1"></div>
+                    </div>
+
+                    <!-- Quick Navigation Across ApexSports Ecosystem -->
+                    <div class="pt-2 border-t border-brand-border flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <span class="font-bold text-brand-muted">Jump back into ApexSports:</span>
+                        <div class="flex flex-wrap gap-2">
+                            <a href="index.html" class="px-3 py-1.5 rounded-lg bg-brand-subtle hover:bg-blue-50 border border-brand-border font-bold text-brand-ink hover:text-brand-royal transition">Front Page</a>
+                            <a href="scores.html" class="px-3 py-1.5 rounded-lg bg-brand-subtle hover:bg-blue-50 border border-brand-border font-bold text-brand-ink hover:text-brand-royal transition">Live Scores</a>
+                            <a href="news.html" class="px-3 py-1.5 rounded-lg bg-brand-subtle hover:bg-blue-50 border border-brand-border font-bold text-brand-ink hover:text-brand-royal transition">News Hub</a>
+                            <a href="standings.html" class="px-3 py-1.5 rounded-lg bg-brand-subtle hover:bg-blue-50 border border-brand-border font-bold text-brand-ink hover:text-brand-royal transition">Standings</a>
+                            <a href="teams.html" class="px-3 py-1.5 rounded-lg bg-brand-subtle hover:bg-blue-50 border border-brand-border font-bold text-brand-ink hover:text-brand-royal transition">Teams</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right 4 Cols: Quick Edit Preferences Panel -->
+                <aside class="lg:col-span-4 bg-brand-surface border border-brand-border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-brand-border pb-3">
+                        <h3 class="font-display font-bold text-lg text-brand-ink flex items-center gap-2">
+                            <i data-lucide="sliders" class="w-5 h-5 text-brand-royal"></i>
+                            Update Feed Preferences
+                        </h3>
+                    </div>
+                    <p class="text-xs text-brand-secondary">Changes are saved immediately to your browser profile.</p>
+                    <div id="personalization-widget-slot"></div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- VIEW B: SPLIT AUTH & PERSONALIZATION WORKSPACE -->
+        <section id="auth-split-view" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+            <!-- LEFT COLUMN (6 Cols): Tabbed Sign In & Create Account Card -->
+            <div class="lg:col-span-6 bg-brand-surface border border-brand-border rounded-2xl shadow-sm overflow-hidden">
+                <!-- Accessible Mode Tabs: Sign In / Create Account -->
+                <div class="grid grid-cols-2 bg-brand-subtle border-b border-brand-border p-1.5 gap-1.5" role="tablist" aria-label="Authentication Mode">
+                    <button id="tab-signin" role="tab" aria-selected="true" aria-controls="panel-signin" onclick="switchAuthTab('SIGNIN')"
+                        class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-brand-surface text-brand-royal shadow-2xs transition cursor-pointer flex items-center justify-center gap-2">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span>Sign In</span>
+                    </button>
+                    <button id="tab-register" role="tab" aria-selected="false" aria-controls="panel-register" onclick="switchAuthTab('REGISTER')"
+                        class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-brand-secondary hover:text-brand-ink transition cursor-pointer flex items-center justify-center gap-2">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Create Account</span>
+                    </button>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Inline Validation / Status Alert Banner -->
+                    <div id="auth-feedback-banner" class="hidden rounded-xl p-3.5 text-xs font-semibold border flex items-start gap-2.5" role="alert">
+                        <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                        <span id="auth-feedback-text"></span>
+                    </div>
+
+                    <!-- SIGN IN FORM PANEL -->
+                    <form id="panel-signin" role="tabpanel" aria-labelledby="tab-signin" onsubmit="handleSignInSubmit(event)" class="space-y-4" novalidate>
+                        <div>
+                            <h2 class="font-display text-2xl font-bold text-brand-ink">Welcome back to ApexSports</h2>
+                            <p class="text-xs sm:text-sm text-brand-secondary mt-1">Access your personalized live ticker, followed clubs, and saved stories.</p>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="signin-email" class="block text-xs font-bold text-brand-ink">Email Address</label>
+                            <input id="signin-email" type="email" required placeholder="fan@apexsports.example"
+                                class="w-full bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-brand-ink placeholder:text-brand-muted transition">
+                            <p id="signin-email-error" class="hidden text-[11px] font-semibold text-brand-crimson">Please enter a valid email address.</p>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <label for="signin-password" class="block text-xs font-bold text-brand-ink">Password</label>
+                                <button type="button" onclick="openResetPanel()" class="text-xs font-bold text-brand-royal hover:underline cursor-pointer">
+                                    Forgot password?
+                                </button>
+                            </div>
+                            <div class="relative">
+                                <input id="signin-password" type="password" required minlength="6" placeholder="Enter at least 6 characters"
+                                    class="w-full bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-xl pl-3.5 pr-11 py-2.5 text-sm text-brand-ink placeholder:text-brand-muted transition">
+                                <button type="button" onclick="togglePasswordVisibility('signin-password', 'signin-eye-icon')" aria-label="Toggle password visibility"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-brand-muted hover:text-brand-ink p-1 cursor-pointer">
+                                    <i id="signin-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <p id="signin-password-error" class="hidden text-[11px] font-semibold text-brand-crimson">Password must be at least 6 characters long.</p>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1 text-xs">
+                            <label class="inline-flex items-center gap-2 font-medium text-brand-secondary cursor-pointer select-none">
+                                <input id="signin-remember" type="checkbox" checked class="w-4 h-4 rounded border-brand-border text-brand-royal focus:ring-brand-royal cursor-pointer">
+                                <span>Remember this device</span>
+                            </label>
+                            <span class="text-brand-muted font-medium">256-bit Session</span>
+                        </div>
+
+                        <button type="submit" class="w-full bg-brand-royal hover:bg-blue-800 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition cursor-pointer flex items-center justify-center gap-2">
+                            <span>Sign In to Account</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+
+                        <!-- One-Click Demo Fan Account Button -->
+                        <div class="pt-3 border-t border-brand-border space-y-2.5">
+                            <button type="button" onclick="handleDemoFanSignIn()" class="w-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-brand-emerald font-bold text-xs sm:text-sm py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-2">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                <span>One-Click Demo Fan Account (Aarav Sharma)</span>
+                            </button>
+                            <p class="text-[11px] text-center text-brand-muted">
+                                Pre-loads favorite Cricket & Football clubs, live match alerts, and member dashboard.
+                            </p>
+                        </div>
+                    </form>
+
+                    <!-- CREATE ACCOUNT FORM PANEL -->
+                    <form id="panel-register" role="tabpanel" aria-labelledby="tab-register" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-4" novalidate>
+                        <div>
+                            <h2 class="font-display text-2xl font-bold text-brand-ink">Create your ApexSports Fan ID</h2>
+                            <p class="text-xs sm:text-sm text-brand-secondary mt-1">Follow your favorite teams, track live match events, and bookmark deep-dive stories.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="space-y-1.5">
+                                <label for="reg-name" class="block text-xs font-bold text-brand-ink">Full Name</label>
+                                <input id="reg-name" type="text" required placeholder="Meera Nair"
+                                    class="w-full bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-brand-ink placeholder:text-brand-muted transition">
+                                <p id="reg-name-error" class="hidden text-[11px] font-semibold text-brand-crimson">Please enter your full name.</p>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label for="reg-handle" class="block text-xs font-bold text-brand-ink">Fan Handle</label>
+                                <input id="reg-handle" type="text" required placeholder="@meera_tactics"
+                                    class="w-full bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-brand-ink placeholder:text-brand-muted transition">
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="reg-email" class="block text-xs font-bold text-brand-ink">Email Address</label>
+                            <input id="reg-email" type="email" required placeholder="meera.nair@example.com"
+                                class="w-full bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-brand-ink placeholder:text-brand-muted transition">
+                            <p id="reg-email-error" class="hidden text-[11px] font-semibold text-brand-crimson">Please enter a valid email address.</p>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="reg-password" class="block text-xs font-bold text-brand-ink">Create Password</label>
+                            <div class="relative">
+                                <input id="reg-password" type="password" required minlength="6" placeholder="Minimum 6 characters"
+                                    class="w-full bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-xl pl-3.5 pr-11 py-2.5 text-sm text-brand-ink placeholder:text-brand-muted transition">
+                                <button type="button" onclick="togglePasswordVisibility('reg-password', 'reg-eye-icon')" aria-label="Toggle password visibility"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-brand-muted hover:text-brand-ink p-1 cursor-pointer">
+                                    <i id="reg-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <p id="reg-password-error" class="hidden text-[11px] font-semibold text-brand-crimson">Password must be at least 6 characters.</p>
+                        </div>
+
+                        <div class="pt-1">
+                            <label class="inline-flex items-start gap-2.5 text-xs text-brand-secondary cursor-pointer select-none">
+                                <input id="reg-terms" type="checkbox" required class="w-4 h-4 rounded border-brand-border text-brand-royal focus:ring-brand-royal mt-0.5 cursor-pointer">
+                                <span>I agree to the <span class="font-bold text-brand-ink underline">Terms of Service</span> and <span class="font-bold text-brand-ink underline">Privacy Policy</span> for personalized sports alerts.</span>
+                            </label>
+                            <p id="reg-terms-error" class="hidden text-[11px] font-semibold text-brand-crimson mt-1">Please accept the terms to create your fan account.</p>
+                        </div>
+
+                        <button type="submit" class="w-full bg-brand-royal hover:bg-blue-800 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition cursor-pointer flex items-center justify-center gap-2">
+                            <span>Create Fan Account</span>
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+
+                    <!-- INLINE PASSWORD RESET / MAGIC LINK FLOW -->
+                    <div id="panel-reset" class="hidden bg-brand-subtle/80 border border-brand-border rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display font-bold text-sm text-brand-ink flex items-center gap-1.5">
+                                <i data-lucide="key-round" class="w-4 h-4 text-brand-royal"></i>
+                                Reset Password or Send Magic Link
+                            </h3>
+                            <button type="button" onclick="closeResetPanel()" class="text-xs font-bold text-brand-muted hover:text-brand-ink cursor-pointer">Close</button>
+                        </div>
+                        <p class="text-xs text-brand-secondary">Enter your account email to receive a one-click sign-in link and password reset instructions.</p>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input id="reset-email-input" type="email" placeholder="you@example.com"
+                                class="flex-1 bg-white border border-brand-border focus:border-brand-royal focus:outline-none rounded-xl px-3.5 py-2 text-xs text-brand-ink">
+                            <button type="button" onclick="handleResetRequest()" class="bg-brand-ink hover:bg-slate-800 text-white font-bold text-xs px-4 py-2 rounded-xl transition shrink-0 cursor-pointer">
+                                Send Reset Link
+                            </button>
+                        </div>
+                        <p id="reset-confirmation-msg" class="hidden text-xs font-bold text-brand-emerald"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN (6 Cols): Interactive "Personalize Your ApexSports Feed" Card -->
+            <div class="lg:col-span-6 bg-brand-surface border border-brand-border rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+                <div class="flex items-center justify-between border-b border-brand-border pb-4">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-royal">Feed Customizer</span>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-brand-ink mt-0.5">
+                            Personalize Your ApexSports Feed
+                        </h2>
+                    </div>
+                    <span class="bg-emerald-50 border border-emerald-200 text-brand-emerald text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                        LIVE PREFS
+                    </span>
+                </div>
+
+                <!-- Container shared with Signed-In Quick Edit Drawer -->
+                <div id="personalization-main-slot">
+                    <div id="personalization-content" class="space-y-6">
+                        <!-- Step 1: Favorite Sports Multi-Select -->
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-extrabold uppercase tracking-wider text-brand-ink">1. Favorite Sports</span>
+                                <span id="selected-sports-count" class="font-bold text-brand-royal tabular-nums-data">2 selected</span>
+                            </div>
+                            <div id="sports-selector-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <!-- Populated dynamically via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Favorite Teams & Clubs -->
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-extrabold uppercase tracking-wider text-brand-ink">2. Favorite Teams & Clubs</span>
+                                <span id="selected-teams-count" class="font-bold text-brand-emerald tabular-nums-data">3 followed</span>
+                            </div>
+                            <div id="teams-selector-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <!-- Populated dynamically via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Live Match & Breaking News Alert Preferences -->
+                        <div class="space-y-3 pt-1">
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-brand-ink">3. Live Alerts & Ticker Defaults</div>
+
+                            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-brand-subtle/70 border border-brand-border cursor-pointer">
+                                <div>
+                                    <div class="text-xs font-bold text-brand-ink">Goal, Wicket & Quarter Push Alerts</div>
+                                    <div class="text-[11px] text-brand-muted">Instant match-event badges for followed teams</div>
+                                </div>
+                                <input id="pref-match-alerts" type="checkbox" onchange="savePreferencesFromUI()" class="w-4 h-4 rounded text-brand-royal focus:ring-brand-royal cursor-pointer">
+                            </label>
+
+                            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-brand-subtle/70 border border-brand-border cursor-pointer">
+                                <div>
+                                    <div class="text-xs font-bold text-brand-ink">7:00 AM Morning Briefing Digest</div>
+                                    <div class="text-[11px] text-brand-muted">Daily tactical columns, standings shifts & transfer wire</div>
+                                </div>
+                                <input id="pref-morning-briefing" type="checkbox" onchange="savePreferencesFromUI()" class="w-4 h-4 rounded text-brand-royal focus:ring-brand-royal cursor-pointer">
+                            </label>
+
+                            <div class="p-3 rounded-xl bg-brand-subtle/70 border border-brand-border flex items-center justify-between gap-3">
+                                <div>
+                                    <div class="text-xs font-bold text-brand-ink">Default Live Ticker Filter</div>
+                                    <div class="text-[11px] text-brand-muted">Preferred sport tab on the score strip</div>
+                                </div>
+                                <select id="pref-ticker-sport" onchange="savePreferencesFromUI()" class="bg-white border border-brand-border focus:border-brand-royal focus:outline-none rounded-lg px-2.5 py-1.5 text-xs font-bold text-brand-ink cursor-pointer">
+                                    <option value="ALL">All Sports</option>
+                                    <option value="CRICKET">Cricket</option>
+                                    <option value="FOOTBALL">Football</option>
+                                    <option value="NBA">NBA</option>
+                                    <option value="TENNIS">Tennis</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex items-center justify-between gap-3 text-xs">
+                            <span id="prefs-saved-status" class="text-brand-emerald font-bold flex items-center gap-1">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i> Preferences synced
+                            </span>
+                            <button type="button" onclick="resetPreferencesToDefault()" class="text-brand-muted hover:text-brand-ink font-semibold underline cursor-pointer">
+                                Reset defaults
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ==================== 5. DAYLIGHT EDITORIAL FOOTER ==================== -->
+    <footer class="bg-brand-surface border-t border-brand-border mt-14">
+        <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-brand-secondary">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-base text-brand-ink">APEX<span class="text-brand-royal">SPORTS</span></span>
+                <span>• Fan Account & Feed Personalization</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-5 font-semibold">
+                <a href="index.html" class="hover:text-brand-royal transition">Home</a>
+                <a href="scores.html" class="hover:text-brand-royal transition">Live Scores</a>
+                <a href="news.html" class="hover:text-brand-royal transition">News</a>
+                <a href="standings.html" class="hover:text-brand-royal transition">Standings</a>
+                <a href="teams.html" class="hover:text-brand-royal transition">Teams</a>
+                <a href="auth.html" class="text-brand-royal font-bold">Account</a>
+            </div>
+            <p class="text-[11px] text-brand-muted tabular-nums-data">© 2026 ApexSports Media Network. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- ==================== LIVE TV BROADCAST MODAL ==================== -->
+    <div id="livetv-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-2xs flex items-center justify-center p-4">
+        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
+            <div class="px-5 py-3.5 border-b border-brand-border flex items-center justify-between bg-brand-subtle">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand-crimson animate-ping"></span>
+                    <h3 class="font-bold text-sm text-brand-ink">APEX SPORTS LIVE 1 HD • MEMBER SIMULCAST</h3>
+                </div>
+                <button onclick="closeLiveTvModal()" class="p-1.5 rounded-lg bg-brand-surface border border-brand-border text-brand-ink hover:bg-slate-100 cursor-pointer" aria-label="Close Live TV">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="aspect-video bg-slate-900 flex flex-col items-center justify-center p-8 text-center">
+                <div class="w-16 h-16 rounded-full bg-brand-crimson/20 border border-brand-crimson flex items-center justify-center mb-4">
+                    <i data-lucide="radio" class="w-8 h-8 text-brand-crimson animate-pulse"></i>
+                </div>
+                <h4 class="font-display text-xl font-bold text-white mb-2">Live Broadcast & Multi-Match Whiparound</h4>
+                <p class="text-xs text-slate-300 max-w-md mb-5">4K HDR Stream • Personalized Team Alerts & Live Telemetry</p>
+                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs text-emerald-400 font-semibold">● 60 FPS Ultra Low Latency</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden bg-brand-ink text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-text">Account updated</span>
+    </div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+    <script>
+        /**
+         * Reference options for sports and teams/clubs so users can personalize
+         * their ApexSports feed and sync with localStorage.
+         */
+        const sportsOptions = [
+            { id: 'CRICKET', label: 'Cricket', sub: 'Test, ODI & T20' },
+            { id: 'FOOTBALL', label: 'Football', sub: 'EPL, UCL & La Liga' },
+            { id: 'NBA', label: 'NBA', sub: 'East & West' },
+            { id: 'TENNIS', label: 'Tennis', sub: 'ATP & Grand Slams' }
+        ];
+
+        const teamsOptions = [
+            { id: 'ind-cricket', code: 'IND', name: "India Men's Cricket", sport: 'CRICKET' },
+            { id: 'mi-ipl', code: 'MI', name: 'Mumbai Indians', sport: 'CRICKET' },
+            { id: 'ars-fc', code: 'ARS', name: 'Arsenal FC', sport: 'FOOTBALL' },
+            { id: 'rma-fc', code: 'RMA', name: 'Real Madrid CF', sport: 'FOOTBALL' },
+            { id: 'bos-nba', code: 'BOS', name: 'Boston Celtics', sport: 'NBA' },
+            { id: 'okc-nba', code: 'OKC', name: 'OKC Thunder', sport: 'NBA' }
+        ];
+
+        const STORAGE_SESSION_KEY = 'apex_auth_session_v1';
+        const STORAGE_PREFS_KEY = 'apex_fan_prefs_v1';
+
+        const defaultPrefs = {
+            sports: ['CRICKET', 'FOOTBALL'],
+            teams: ['ind-cricket', 'mi-ipl', 'ars-fc'],
+            matchAlerts: true,
+            morningBriefing: true,
+            tickerSport: 'ALL'
+        };
+
+        let currentSession = JSON.parse(localStorage.getItem(STORAGE_SESSION_KEY) || 'null');
+        let fanPrefs = loadPrefs();
+
+        function loadPrefs() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(STORAGE_PREFS_KEY) || 'null');
+                return raw ? { ...defaultPrefs, ...raw } : { ...defaultPrefs };
+            } catch (err) {
+                return { ...defaultPrefs };
+            }
+        }
+
+        function persistPrefs() {
+            localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(fanPrefs));
+            updateHeaderAndCounts();
+            renderSignedInProfile();
+        }
+
+        function persistSession(sessionObj) {
+            currentSession = sessionObj;
+            if (sessionObj) {
+                localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(sessionObj));
+            } else {
+                localStorage.removeItem(STORAGE_SESSION_KEY);
+            }
+            updateHeaderAndCounts();
+            renderAuthViewState();
+        }
+
+        // --- TAB SWITCHING & PASSWORD TOGGLES ---
+        function switchAuthTab(mode) {
+            const isSignIn = mode === 'SIGNIN';
+            const tabSignIn = document.getElementById('tab-signin');
+            const tabRegister = document.getElementById('tab-register');
+            const panelSignIn = document.getElementById('panel-signin');
+            const panelRegister = document.getElementById('panel-register');
+
+            tabSignIn.setAttribute('aria-selected', String(isSignIn));
+            tabRegister.setAttribute('aria-selected', String(!isSignIn));
+
+            tabSignIn.className = isSignIn
+                ? 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-brand-surface text-brand-royal shadow-2xs transition cursor-pointer flex items-center justify-center gap-2'
+                : 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-brand-secondary hover:text-brand-ink transition cursor-pointer flex items-center justify-center gap-2';
+
+            tabRegister.className = !isSignIn
+                ? 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-brand-surface text-brand-royal shadow-2xs transition cursor-pointer flex items-center justify-center gap-2'
+                : 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-brand-secondary hover:text-brand-ink transition cursor-pointer flex items-center justify-center gap-2';
+
+            panelSignIn.classList.toggle('hidden', !isSignIn);
+            panelRegister.classList.toggle('hidden', isSignIn);
+            hideAuthBanner();
+        }
+
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            const nextType = input.type === 'password' ? 'text' : 'password';
+            input.type = nextType;
+            icon.setAttribute('data-lucide', nextType === 'password' ? 'eye' : 'eye-off');
+            lucide.createIcons();
+        }
+
+        function showAuthBanner(message, type = 'info') {
+            const banner = document.getElementById('auth-feedback-banner');
+            const textEl = document.getElementById('auth-feedback-text');
+            banner.classList.remove('hidden', 'bg-red-50', 'border-red-200', 'text-brand-crimson', 'bg-emerald-50', 'border-emerald-200', 'text-brand-emerald', 'bg-blue-50', 'border-blue-200', 'text-brand-royal');
+
+            if (type === 'error') {
+                banner.classList.add('bg-red-50', 'border-red-200', 'text-brand-crimson');
+            } else if (type === 'success') {
+                banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-brand-emerald');
+            } else {
+                banner.classList.add('bg-blue-50', 'border-blue-200', 'text-brand-royal');
+            }
+            textEl.textContent = message;
+        }
+
+        function hideAuthBanner() {
+            document.getElementById('auth-feedback-banner').classList.add('hidden');
+        }
+
+        // --- FORM VALIDATION & SUBMISSION ---
+        function isValidEmail(val) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
+        }
+
+        function handleSignInSubmit(e) {
+            e.preventDefault();
+            const emailEl = document.getElementById('signin-email');
+            const passEl = document.getElementById('signin-password');
+            const emailErr = document.getElementById('signin-email-error');
+            const passErr = document.getElementById('signin-password-error');
+
+            const emailValid = isValidEmail(emailEl.value);
+            const passValid = passEl.value.trim().length >= 6;
+
+            emailErr.classList.toggle('hidden', emailValid);
+            passErr.classList.toggle('hidden', passValid);
+
+            if (!emailValid || !passValid) {
+                showAuthBanner('Please check your email format and ensure your password is at least 6 characters.', 'error');
+                return;
+            }
+
+            const emailClean = emailEl.value.trim();
+            const handleBase = emailClean.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '').toLowerCase() || 'apex_fan';
+            const derivedName = handleBase.split(/[_\-.]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ') || 'Apex Fan';
+
+            persistSession({
+                name: derivedName,
+                handle: `@${handleBase}`,
+                email: emailClean,
+                tier: 'APEX FAN MEMBER',
+                isDemo: false
+            });
+            showToast(`Signed in as ${derivedName}`);
+        }
+
+        function handleRegisterSubmit(e) {
+            e.preventDefault();
+            const nameEl = document.getElementById('reg-name');
+            const handleEl = document.getElementById('reg-handle');
+            const emailEl = document.getElementById('reg-email');
+            const passEl = document.getElementById('reg-password');
+            const termsEl = document.getElementById('reg-terms');
+
+            const nameValid = nameEl.value.trim().length >= 2;
+            const emailValid = isValidEmail(emailEl.value);
+            const passValid = passEl.value.trim().length >= 6;
+            const termsValid = termsEl.checked;
+
+            document.getElementById('reg-name-error').classList.toggle('hidden', nameValid);
+            document.getElementById('reg-email-error').classList.toggle('hidden', emailValid);
+            document.getElementById('reg-password-error').classList.toggle('hidden', passValid);
+            document.getElementById('reg-terms-error').classList.toggle('hidden', termsValid);
+
+            if (!nameValid || !emailValid || !passValid || !termsValid) {
+                showAuthBanner('Please complete all required registration fields and accept the terms.', 'error');
+                return;
+            }
+
+            let rawHandle = handleEl.value.trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9_]/g, '');
+            if (!rawHandle) {
+                rawHandle = nameEl.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
+            }
+
+            persistSession({
+                name: nameEl.value.trim(),
+                handle: `@${rawHandle}`,
+                email: emailEl.value.trim(),
+                tier: 'APEX+ FOUNDING FAN',
+                isDemo: false
+            });
+            showToast(`Welcome to ApexSports, ${nameEl.value.trim()}!`);
+        }
+
+        function handleDemoFanSignIn() {
+            fanPrefs = {
+                sports: ['CRICKET', 'FOOTBALL', 'NBA'],
+                teams: ['ind-cricket', 'mi-ipl', 'ars-fc', 'bos-nba'],
+                matchAlerts: true,
+                morningBriefing: true,
+                tickerSport: 'ALL'
+            };
+            persistPrefs();
+            renderPersonalizationControls();
+
+            persistSession({
+                name: 'Aarav Sharma',
+                handle: '@aarav_apex',
+                email: 'aarav.sharma@apexsports.example',
+                tier: 'DEMO FAN PASS',
+                isDemo: true
+            });
+            showToast('Signed in with Demo Fan Account (Aarav Sharma)');
+        }
+
+        function handleSignOut() {
+            persistSession(null);
+            showToast('You have signed out');
+        }
+
+        // --- PASSWORD RESET / MAGIC LINK FLOW ---
+        function openResetPanel() {
+            const signInEmail = document.getElementById('signin-email').value.trim();
+            if (signInEmail) {
+                document.getElementById('reset-email-input').value = signInEmail;
+            }
+            document.getElementById('reset-confirmation-msg').classList.add('hidden');
+            document.getElementById('panel-reset').classList.remove('hidden');
+        }
+
+        function closeResetPanel() {
+            document.getElementById('panel-reset').classList.add('hidden');
+        }
+
+        function handleResetRequest() {
+            const input = document.getElementById('reset-email-input');
+            const msg = document.getElementById('reset-confirmation-msg');
+            if (!isValidEmail(input.value)) {
+                msg.textContent = 'Please enter a valid email address first.';
+                msg.className = 'text-xs font-bold text-brand-crimson';
+                msg.classList.remove('hidden');
+                return;
+            }
+            msg.textContent = `✓ Magic sign-in & reset link sent to ${input.value.trim()} (simulated).`;
+            msg.className = 'text-xs font-bold text-brand-emerald';
+            msg.classList.remove('hidden');
+        }
+
+        // --- PERSONALIZATION CONTROLS ---
+        function renderPersonalizationControls() {
+            const sportsGrid = document.getElementById('sports-selector-grid');
+            const teamsGrid = document.getElementById('teams-selector-grid');
+
+            sportsGrid.innerHTML = sportsOptions.map(sp => {
+                const active = fanPrefs.sports.includes(sp.id);
+                return `
+                    <button type="button" onclick="toggleFavoriteSport('${sp.id}')" aria-pressed="${active}"
+                        class="p-2.5 rounded-xl border text-left transition cursor-pointer ${active ? 'bg-blue-50 border-brand-royal text-brand-royal shadow-2xs' : 'bg-brand-subtle/60 border-brand-border text-brand-ink hover:bg-brand-subtle'}">
+                        <div class="text-xs font-extrabold flex items-center justify-between">
+                            <span>${sp.label}</span>
+                            ${active ? '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-brand-royal"></i>' : ''}
+                        </div>
+                        <div class="text-[10px] text-brand-muted mt-0.5 truncate">${sp.sub}</div>
+                    </button>`;
+            }).join('');
+
+            teamsGrid.innerHTML = teamsOptions.map(tm => {
+                const followed = fanPrefs.teams.includes(tm.id);
+                return `
+                    <button type="button" onclick="toggleFavoriteTeam('${tm.id}')" aria-pressed="${followed}"
+                        class="p-3 rounded-xl border flex items-center justify-between gap-2.5 text-left transition cursor-pointer ${followed ? 'bg-emerald-50/70 border-brand-emerald text-brand-ink shadow-2xs' : 'bg-brand-subtle/60 border-brand-border text-brand-ink hover:bg-brand-subtle'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-8 h-8 rounded-lg bg-white border border-brand-border flex items-center justify-center font-display font-extrabold text-[11px] text-brand-royal shrink-0">${tm.code}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold truncate">${tm.name}</div>
+                                <div class="text-[10px] font-semibold text-brand-muted">${tm.sport}</div>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${followed ? 'bg-brand-emerald text-white' : 'bg-white border border-brand-border text-brand-secondary'}">
+                            ${followed ? 'Following' : '+ Follow'}
+                        </span>
+                    </button>`;
+            }).join('');
+
+            document.getElementById('pref-match-alerts').checked = Boolean(fanPrefs.matchAlerts);
+            document.getElementById('pref-morning-briefing').checked = Boolean(fanPrefs.morningBriefing);
+            document.getElementById('pref-ticker-sport').value = fanPrefs.tickerSport || 'ALL';
+
+            document.getElementById('selected-sports-count').textContent = `${fanPrefs.sports.length} selected`;
+            document.getElementById('selected-teams-count').textContent = `${fanPrefs.teams.length} followed`;
+
+            lucide.createIcons();
+        }
+
+        function toggleFavoriteSport(sportId) {
+            if (fanPrefs.sports.includes(sportId)) {
+                if (fanPrefs.sports.length > 1) {
+                    fanPrefs.sports = fanPrefs.sports.filter(s => s !== sportId);
+                }
+            } else {
+                fanPrefs.sports.push(sportId);
+            }
+            persistPrefs();
+            renderPersonalizationControls();
+        }
+
+        function toggleFavoriteTeam(teamId) {
+            if (fanPrefs.teams.includes(teamId)) {
+                fanPrefs.teams = fanPrefs.teams.filter(t => t !== teamId);
+            } else {
+                fanPrefs.teams.push(teamId);
+            }
+            persistPrefs();
+            renderPersonalizationControls();
+        }
+
+        function savePreferencesFromUI() {
+            fanPrefs.matchAlerts = document.getElementById('pref-match-alerts').checked;
+            fanPrefs.morningBriefing = document.getElementById('pref-morning-briefing').checked;
+            fanPrefs.tickerSport = document.getElementById('pref-ticker-sport').value;
+            persistPrefs();
+            showToast('Feed & alert preferences saved');
+        }
+
+        function resetPreferencesToDefault() {
+            fanPrefs = { ...defaultPrefs };
+            persistPrefs();
+            renderPersonalizationControls();
+            showToast('Preferences reset to defaults');
+        }
+
+        // --- VIEW SYNC & PROFILE RENDERING ---
+        function getSavedArticlesCount() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('apex_saved_articles') || '[]');
+                return Array.isArray(saved) ? saved.length : 0;
+            } catch (err) {
+                return 0;
+            }
+        }
+
+        function updateHeaderAndCounts() {
+            const savedCount = getSavedArticlesCount();
+            document.getElementById('saved-articles-count').textContent = savedCount;
+            document.getElementById('followed-teams-count').textContent = fanPrefs.teams.length;
+
+            const accountLabel = document.getElementById('header-account-label');
+            const statusBadge = document.getElementById('session-status-badge');
+
+            if (currentSession) {
+                accountLabel.textContent = currentSession.handle;
+                statusBadge.textContent = currentSession.tier;
+                statusBadge.className = 'bg-emerald-50 border border-emerald-200 text-brand-emerald text-xs font-extrabold px-2.5 py-0.5 rounded-full';
+            } else {
+                accountLabel.textContent = 'Account';
+                statusBadge.textContent = 'GUEST PREVIEW';
+                statusBadge.className = 'bg-blue-50 border border-blue-200 text-brand-royal text-xs font-extrabold px-2.5 py-0.5 rounded-full';
+            }
+        }
+
+        function renderSignedInProfile() {
+            const mainSlot = document.getElementById('personalization-main-slot');
+            const widgetSlot = document.getElementById('personalization-widget-slot');
+            const contentEl = document.getElementById('personalization-content');
+
+            if (!currentSession) {
+                if (contentEl && !mainSlot.contains(contentEl)) {
+                    mainSlot.appendChild(contentEl);
+                }
+                return;
+            }
+
+            if (contentEl && !widgetSlot.contains(contentEl)) {
+                widgetSlot.appendChild(contentEl);
+            }
+
+            document.getElementById('profile-display-name').textContent = currentSession.name;
+            document.getElementById('profile-tier-badge').textContent = currentSession.tier;
+            document.getElementById('profile-handle-email').textContent = `${currentSession.handle} • ${currentSession.email}`;
+
+            const savedCount = getSavedArticlesCount();
+            const alertCount = (fanPrefs.matchAlerts ? 1 : 0) + (fanPrefs.morningBriefing ? 1 : 0);
+
+            document.getElementById('stat-fav-sports').textContent = fanPrefs.sports.length;
+            document.getElementById('stat-fav-teams').textContent = fanPrefs.teams.length;
+            document.getElementById('stat-saved-news').textContent = savedCount;
+            document.getElementById('stat-active-alerts').textContent = alertCount;
+
+            const followedObjects = teamsOptions.filter(t => fanPrefs.teams.includes(t.id));
+            document.getElementById('profile-teams-chips').innerHTML = followedObjects.length > 0
+                ? followedObjects.map(t => `
+                    <a href="teams.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-brand-royal hover:bg-blue-100 transition">
+                        <span>${t.code}</span>
+                        <span>•</span>
+                        <span>${t.name}</span>
+                    </a>`).join('')
+                : `<span class="text-xs text-brand-muted">No teams followed yet. Use the preference panel to follow clubs.</span>`;
+
+            document.getElementById('profile-sports-chips').innerHTML = fanPrefs.sports.map(spId => {
+                const sp = sportsOptions.find(s => s.id === spId);
+                return `<span class="px-2.5 py-1 rounded-lg bg-brand-subtle border border-brand-border text-[11px] font-bold text-brand-secondary">${sp ? sp.label : spId}</span>`;
+            }).join('');
+
+            document.getElementById('profile-preferences-summary').innerHTML = `
+                <div>• Live Match Push Alerts: <strong class="text-brand-ink">${fanPrefs.matchAlerts ? 'Enabled' : 'Muted'}</strong></div>
+                <div>• 7:00 AM Morning Briefing Digest: <strong class="text-brand-ink">${fanPrefs.morningBriefing ? 'Subscribed' : 'Paused'}</strong></div>
+                <div>• Default Live Ticker Filter: <strong class="text-brand-royal">${fanPrefs.tickerSport}</strong></div>
+            `;
+        }
+
+        function renderAuthViewState() {
+            const signedInView = document.getElementById('signed-in-view');
+            const splitView = document.getElementById('auth-split-view');
+
+            if (currentSession) {
+                signedInView.classList.remove('hidden');
+                splitView.classList.add('hidden');
+                renderSignedInProfile();
+            } else {
+                signedInView.classList.add('hidden');
+                splitView.classList.remove('hidden');
+                renderSignedInProfile();
+            }
+            lucide.createIcons();
+        }
+
+        // --- LIVE TV MODAL & TOAST ---
+        function openLiveTvModal() {
+            document.getElementById('livetv-modal').classList.remove('hidden');
+        }
+        function closeLiveTvModal() {
+            document.getElementById('livetv-modal').classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-banner');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._authToastTimer);
+            window._authToastTimer = setTimeout(() => toast.classList.add('hidden'), 2500);
+        }
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderPersonalizationControls();
+            updateHeaderAndCounts();
+            renderAuthViewState();
+
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('mobile-nav').classList.toggle('hidden');
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeLiveTvModal();
+            });
+            document.getElementById('livetv-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'livetv-modal') closeLiveTvModal();
+            });
+        });
+    </script>
+</body>
+</html>

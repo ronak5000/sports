@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APEX SPORTS | Teams & Athlete Profiles Hub</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            canvas: '#F8FAFC',
+                            surface: '#FFFFFF',
+                            subtle: '#F1F5F9',
+                            border: '#E2E8F0',
+                            ink: '#0F172A',
+                            secondary: '#475569',
+                            muted: '#64748B',
+                            royal: '#1D4ED8',
+                            emerald: '#059669',
+                            crimson: '#DC2626',
+                            amber: '#D97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Tabular numbers across stats, scores, ratings, and averages */
+        .tabular-nums-data {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="bg-brand-canvas text-brand-ink font-sans antialiased selection:bg-brand-royal selection:text-white">
+
+    <!-- ==================== 1. STICKY TOP EDITORIAL HEADER ==================== -->
+    <header class="bg-brand-surface/95 backdrop-blur-md border-b border-brand-border sticky top-0 z-40 shadow-2xs">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo & Primary Navigation -->
+            <div class="flex items-center gap-8">
+                <a href="index.html" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-royal to-blue-800 flex items-center justify-center shadow-md shadow-blue-600/20 group-hover:scale-105 transition">
+                        <i data-lucide="zap" class="w-5 h-5 text-white fill-white"></i>
+                    </div>
+                    <div class="font-display font-bold text-xl tracking-tight text-brand-ink">
+                        APEX<span class="text-brand-royal">SPORTS</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-1">
+                    <a href="index.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-secondary hover:text-brand-ink hover:bg-brand-subtle transition">Home</a>
+                    <a href="scores.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-secondary hover:text-brand-ink hover:bg-brand-subtle transition">Live Scores</a>
+                    <a href="news.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-secondary hover:text-brand-ink hover:bg-brand-subtle transition">News</a>
+                    <a href="standings.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-secondary hover:text-brand-ink hover:bg-brand-subtle transition">Standings</a>
+                    <a href="teams.html" class="px-3 py-2 rounded-lg text-sm font-bold text-brand-royal bg-blue-50">Teams</a>
+                </nav>
+            </div>
+
+            <!-- Right Controls: Search Input, Live TV Modal Trigger, Auth Links, Mobile Menu -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="relative hidden sm:block">
+                    <i data-lucide="search" class="w-4 h-4 text-brand-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input id="header-search-input" type="text" placeholder="Search team, player, city..."
+                        class="bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-full pl-9 pr-4 py-1.5 text-xs text-brand-ink placeholder:text-brand-muted w-44 lg:w-60 transition">
+                </div>
+
+                <!-- Live TV Broadcast Trigger -->
+                <button onclick="openLiveTvModal()" class="flex items-center gap-1.5 bg-brand-crimson hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-xs transition cursor-pointer">
+                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                    <span>LIVE TV</span>
+                    <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+                </button>
+
+                <!-- Auth Links -->
+                <div class="hidden xl:flex items-center gap-2 pl-2 border-l border-brand-border text-xs">
+                    <a href="auth.html" class="font-semibold text-brand-secondary hover:text-brand-ink px-2.5 py-1.5 rounded-lg hover:bg-brand-subtle transition">Sign In</a>
+                    <a href="auth.html" class="font-bold bg-brand-royal hover:bg-blue-800 text-white px-3.5 py-1.5 rounded-full transition shadow-2xs">Join</a>
+                </div>
+
+                <!-- Mobile Hamburger Toggle -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg bg-brand-subtle border border-brand-border text-brand-ink hover:bg-slate-200 cursor-pointer" aria-label="Toggle Menu">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-nav" class="hidden md:hidden bg-brand-surface border-t border-brand-border px-4 py-3 space-y-2.5 shadow-lg">
+            <input id="mobile-search-input" type="text" placeholder="Search team, player, city..." class="w-full bg-brand-subtle border border-brand-border rounded-lg px-3 py-2 text-xs text-brand-ink">
+            <div class="grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+                <a href="index.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Home</a>
+                <a href="scores.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Live Scores</a>
+                <a href="news.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">News</a>
+                <a href="standings.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Standings</a>
+                <a href="teams.html" class="bg-blue-50 border border-blue-200 py-2 rounded-lg text-brand-royal font-bold">Teams</a>
+                <a href="auth.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Sign In</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 2. COMPACT MINI LIVE SCORE TICKER STRIP ==================== -->
+    <div class="bg-brand-surface border-b border-brand-border text-xs tabular-nums-data">
+        <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-3 overflow-x-auto">
+            <a href="scores.html" class="shrink-0 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-brand-crimson bg-red-50 border border-red-200 px-2.5 py-1 rounded-full hover:bg-red-100 transition">
+                <span class="w-2 h-2 rounded-full bg-brand-crimson animate-ping"></span>
+                LIVE SCORES
+            </a>
+            <div class="flex items-center gap-2.5 overflow-x-auto flex-1">
+                <a href="scores.html" class="shrink-0 bg-brand-subtle hover:bg-blue-50 border border-brand-border rounded-lg px-3 py-1 flex items-center gap-2 transition">
+                    <span class="font-extrabold text-[10px] text-brand-royal">TEST</span>
+                    <span class="font-bold text-brand-ink">IND 248/4</span>
+                    <span class="text-brand-muted">vs AUS 290 & 185</span>
+                    <span class="text-[10px] font-bold text-brand-crimson">● LIVE</span>
+                </a>
+                <a href="scores.html" class="shrink-0 bg-brand-subtle hover:bg-blue-50 border border-brand-border rounded-lg px-3 py-1 flex items-center gap-2 transition">
+                    <span class="font-extrabold text-[10px] text-brand-royal">EPL</span>
+                    <span class="font-bold text-brand-ink">ARS 2 - 2 LIV</span>
+                    <span class="text-[10px] font-bold text-brand-crimson">● 76'</span>
+                </a>
+                <a href="scores.html" class="shrink-0 bg-brand-subtle hover:bg-blue-50 border border-brand-border rounded-lg px-3 py-1 flex items-center gap-2 transition">
+                    <span class="font-extrabold text-[10px] text-brand-royal">NBA</span>
+                    <span class="font-bold text-brand-ink">LAL 114 - 111 BOS</span>
+                    <span class="text-[10px] font-bold text-brand-crimson">● Q4</span>
+                </a>
+                <a href="scores.html" class="shrink-0 bg-brand-subtle hover:bg-blue-50 border border-brand-border rounded-lg px-3 py-1 flex items-center gap-2 transition">
+                    <span class="font-extrabold text-[10px] text-brand-royal">ATP</span>
+                    <span class="font-bold text-brand-ink">ALCARAZ 6-4, 4-6, 6-5 SINNER</span>
+                    <span class="text-[10px] font-bold text-brand-crimson">● SET 3</span>
+                </a>
+            </div>
+            <a href="scores.html" class="shrink-0 hidden sm:inline-flex items-center gap-1 font-bold text-brand-royal hover:underline">
+                Match Center <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- ==================== 3. PAGE HEADER & MULTI-SPORT FILTER BAR ==================== -->
+    <section class="bg-brand-surface border-b border-brand-border">
+        <div class="max-w-7xl mx-auto px-4 py-5 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-brand-ink tracking-tight">
+                            Teams & Athlete Profiles
+                        </h1>
+                        <span class="bg-blue-50 border border-blue-200 text-brand-royal text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+                            2026 ROSTERS & TELEMETRY
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-brand-secondary mt-1">
+                        Explore clubs, franchises, and tour stars across Cricket, Football, NBA, and Tennis—inspect squads, schedules, and player metrics.
+                    </p>
+                </div>
+
+                <!-- Sort Selector -->
+                <div class="flex items-center gap-2 self-start md:self-auto">
+                    <label for="sort-select" class="text-[11px] font-extrabold uppercase text-brand-muted">Sort:</label>
+                    <select id="sort-select" onchange="setSortMode(this.value)" class="bg-brand-subtle border border-brand-border focus:border-brand-royal focus:outline-none rounded-xl px-3 py-1.5 text-xs font-bold text-brand-ink cursor-pointer">
+                        <option value="FEATURED">Featured</option>
+                        <option value="WIN_PCT">Record / Win %</option>
+                        <option value="ROSTER_SIZE">Roster Size</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Sport Filter Pills + Inline Search -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-brand-border">
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                    <button onclick="setSportFilter('ALL')" data-sport="ALL" class="sport-pill bg-brand-ink text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0">All Sports</button>
+                    <button onclick="setSportFilter('CRICKET')" data-sport="CRICKET" class="sport-pill bg-brand-subtle hover:bg-slate-200 text-brand-secondary text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0">Cricket</button>
+                    <button onclick="setSportFilter('FOOTBALL')" data-sport="FOOTBALL" class="sport-pill bg-brand-subtle hover:bg-slate-200 text-brand-secondary text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0">Football</button>
+                    <button onclick="setSportFilter('NBA')" data-sport="NBA" class="sport-pill bg-brand-subtle hover:bg-slate-200 text-brand-secondary text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0">NBA</button>
+                    <button onclick="setSportFilter('TENNIS')" data-sport="TENNIS" class="sport-pill bg-brand-subtle hover:bg-slate-200 text-brand-secondary text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0">Tennis</button>
+                </div>
+
+                <div class="flex items-center justify-between sm:justify-end gap-3 text-xs">
+                    <span id="directory-count" class="font-bold text-brand-muted tabular-nums-data">8 Profiles</span>
+                    <button onclick="resetFilters()" class="text-brand-royal font-bold hover:underline cursor-pointer">Reset</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. MAIN WORKSPACE: DIRECTORY & TEAM/ATHLETE PROFILE ==================== -->
+    <main class="max-w-7xl mx-auto px-4 py-6 space-y-8">
+
+        <!-- Searchable Team & Franchise Directory Grid -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="font-display text-xl font-bold text-brand-ink flex items-center gap-2">
+                    <i data-lucide="shield" class="w-5 h-5 text-brand-royal"></i>
+                    Team & Athlete Directory
+                </h2>
+                <span class="text-xs text-brand-muted">Select any card to open its Team Hub & Squad</span>
+            </div>
+
+            <div id="teams-directory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 tabular-nums-data">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- Interactive Team & Athlete Profile Workspace -->
+        <section id="team-workspace-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pt-2">
+
+            <!-- Left 8 Cols: Club Overview, Schedule/Results & Filterable Squad Roster -->
+            <div id="club-profile-panel" class="lg:col-span-8 bg-brand-surface border border-brand-border rounded-2xl shadow-sm overflow-hidden">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Right 4 Cols: Interactive Athlete Stat Card / Drawer -->
+            <aside id="athlete-detail-panel" class="lg:col-span-4 bg-brand-surface border border-brand-border rounded-2xl p-5 sm:p-6 shadow-sm lg:sticky lg:top-20">
+                <!-- Populated dynamically via JS -->
+            </aside>
+
+        </section>
+
+    </main>
+
+    <!-- ==================== 5. DAYLIGHT EDITORIAL FOOTER ==================== -->
+    <footer class="bg-brand-surface border-t border-brand-border mt-14">
+        <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-brand-secondary">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-base text-brand-ink">APEX<span class="text-brand-royal">SPORTS</span></span>
+                <span>• Clubs, Franchises & Athlete Profiles</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-5 font-semibold">
+                <a href="index.html" class="hover:text-brand-royal transition">Home</a>
+                <a href="scores.html" class="hover:text-brand-royal transition">Live Scores</a>
+                <a href="news.html" class="hover:text-brand-royal transition">News</a>
+                <a href="standings.html" class="hover:text-brand-royal transition">Standings</a>
+                <a href="teams.html" class="text-brand-royal font-bold">Teams</a>
+                <a href="auth.html" class="hover:text-brand-royal transition">Sign In</a>
+            </div>
+            <p class="text-[11px] text-brand-muted">© 2026 ApexSports Media Network. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- ==================== LIVE TV BROADCAST MODAL ==================== -->
+    <div id="livetv-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-2xs flex items-center justify-center p-4">
+        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
+            <div class="px-5 py-3.5 border-b border-brand-border flex items-center justify-between bg-brand-subtle">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand-crimson animate-ping"></span>
+                    <h3 class="font-bold text-sm text-brand-ink">APEX SPORTS LIVE 1 HD • TEAM & MATCH COVERAGE</h3>
+                </div>
+                <button onclick="closeLiveTvModal()" class="p-1.5 rounded-lg bg-brand-surface border border-brand-border text-brand-ink hover:bg-slate-100 cursor-pointer" aria-label="Close Live TV">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="aspect-video bg-slate-900 flex flex-col items-center justify-center p-8 text-center">
+                <div class="w-16 h-16 rounded-full bg-brand-crimson/20 border border-brand-crimson flex items-center justify-center mb-4">
+                    <i data-lucide="radio" class="w-8 h-8 text-brand-crimson animate-pulse"></i>
+                </div>
+                <h4 class="font-display text-xl font-bold text-white mb-2">Live Training Ground & Matchday Feed</h4>
+                <p class="text-xs text-slate-300 max-w-md mb-5">4K HDR Multi-Angle Stream • Pre-Match Pressers & Squad Telemetry</p>
+                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs text-emerald-400 font-semibold">● 60 FPS Ultra Low Latency</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+    <script>
+        /**
+         * Directory dataset covering Cricket (Indian national & IPL franchises),
+         * Football clubs, NBA franchises, and ATP/WTA Tour stars.
+         */
+        const teamsDirectoryData = [
+            {
+                id: 'ind-cricket',
+                sport: 'CRICKET',
+                code: 'IND',
+                name: 'India Men’s Cricket',
+                league: 'ICC / BCCI International',
+                city: 'New Delhi / Mumbai',
+                venue: 'Wankhede & Narendra Modi Stadiums',
+                coach: 'Gautam Gambhir (Head Coach)',
+                recordLabel: '24-6-2 (78.1% Win)',
+                winPct: 78.1,
+                standing: '#1 ICC Test & T20I',
+                form: ['W', 'W', 'D', 'W', 'W'],
+                badgeStyle: 'bg-blue-50 text-brand-royal border-blue-200',
+                overview: 'A multi-format powerhouse combining high-tempo top-order batting with one of the sharpest pace and spin bowling attacks in world cricket.',
+                recentMatches: [
+                    { label: '3rd Test • Gabba', outcome: 'IND 248/4 (Live)', badge: 'LIVE' },
+                    { label: '1st Test • Perth', outcome: 'Won by 295 runs', badge: 'W' }
+                ],
+                upcomingMatches: [
+                    { label: '4th Test • MCG Melbourne', date: 'Dec 26, 2026 • 05:00 IST' },
+                    { label: '1st T20I vs SA', date: 'Jan 12, 2027 • 19:30 IST' }
+                ],
+                roster: [
+                    {
+                        id: 'virat-kohli',
+                        name: 'Virat Kohli',
+                        role: 'Batter',
+                        number: '18',
+                        rating: '9.1',
+                        seasonHeadline: '1,142 Int’l Runs • 52.8 Avg',
+                        highlights: ['81 International Centuries', '2x ICC Player of the Tournament', 'Fastest to 13,000 ODI Runs'],
+                        stats: [
+                            { label: 'Batting Avg', val: '52.82' },
+                            { label: 'Strike Rate', val: '84.6' },
+                            { label: '50+ Scores', val: '9' }
+                        ]
+                    },
+                    {
+                        id: 'jasprit-bumrah',
+                        name: 'Jasprit Bumrah',
+                        role: 'Bowler',
+                        number: '93',
+                        rating: '9.5',
+                        seasonHeadline: '68 Wickets • 15.4 Avg',
+                        highlights: ['No. 1 ICC Test Bowler', 'T20 World Cup Player of the Tournament', 'Sub-2.85 Test Economy'],
+                        stats: [
+                            { label: 'Wickets', val: '68' },
+                            { label: 'Bowling Avg', val: '15.40' },
+                            { label: 'Economy', val: '2.84' }
+                        ]
+                    },
+                    {
+                        id: 'rishabh-pant',
+                        name: 'Rishabh Pant',
+                        role: 'Wicketkeeper',
+                        number: '17',
+                        rating: '8.8',
+                        seasonHeadline: '794 Runs • 78.9 SR',
+                        highlights: ['Match-Winning Gabba 89* (2021)', 'Overseas Test Centuries in AUS, ENG & SA', '82.4% Boundary Conversion'],
+                        stats: [
+                            { label: 'Test Runs', val: '794' },
+                            { label: 'Strike Rate', val: '78.9' },
+                            { label: 'Dismissals', val: '39' }
+                        ]
+                    },
+                    {
+                        id: 'hardik-pandya',
+                        name: 'Hardik Pandya',
+                        role: 'All-Rounder',
+                        number: '33',
+                        rating: '8.6',
+                        seasonHeadline: '512 Runs & 27 Wkts',
+                        highlights: ['T20 World Cup Final Death-Over Hero', '142+ km/h Seam All-Rounder', '156.4 T20 Strike Rate'],
+                        stats: [
+                            { label: 'T20I SR', val: '156.4' },
+                            { label: 'Wickets', val: '27' },
+                            { label: 'Boundary %', val: '24.8%' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'mi-ipl',
+                sport: 'CRICKET',
+                code: 'MI',
+                name: 'Mumbai Indians',
+                league: 'Indian Premier League (IPL)',
+                city: 'Mumbai, India',
+                venue: 'Wankhede Stadium',
+                coach: 'Mahela Jayawardene (Head Coach)',
+                recordLabel: '8-6-0 (57.1% Win)',
+                winPct: 57.1,
+                standing: '3rd in IPL Table',
+                form: ['W', 'W', 'L', 'W', 'L'],
+                badgeStyle: 'bg-sky-50 text-sky-700 border-sky-200',
+                overview: 'Five-time IPL champions known for explosive middle-order hitters, high-impact death bowling, and a deep domestic talent pipeline at Wankhede.',
+                recentMatches: [
+                    { label: 'vs Chennai Super Kings', outcome: 'Lost by 18 runs', badge: 'L' },
+                    { label: 'vs Rajasthan Royals', outcome: 'Won by 7 wickets', badge: 'W' }
+                ],
+                upcomingMatches: [
+                    { label: 'IPL Eliminator Clash', date: 'Dec 9, 2026 • 19:30 IST' }
+                ],
+                roster: [
+                    {
+                        id: 'suryakumar-yadav',
+                        name: 'Suryakumar Yadav',
+                        role: 'Batter',
+                        number: '63',
+                        rating: '9.2',
+                        seasonHeadline: '578 Runs • 174.5 SR',
+                        highlights: ['360-Degree T20 Scoring Range', '4 IPL Centuries', 'Highest Non-Opener T20 Strike Rate'],
+                        stats: [
+                            { label: 'IPL Runs', val: '578' },
+                            { label: 'Strike Rate', val: '174.5' },
+                            { label: 'Sixes Hit', val: '38' }
+                        ]
+                    },
+                    {
+                        id: 'tilak-varma',
+                        name: 'Tilak Varma',
+                        role: 'All-Rounder',
+                        number: '9',
+                        rating: '8.4',
+                        seasonHeadline: '428 Runs • 47.5 Avg',
+                        highlights: ['Middle-Order Anchor & Finisher', 'Part-Time Off-Spin Option', '51.2 Spin Strike Rate'],
+                        stats: [
+                            { label: 'Runs', val: '428' },
+                            { label: 'Average', val: '47.55' },
+                            { label: 'Strike Rate', val: '151.2' }
+                        ]
+                    },
+                    {
+                        id: 'trent-boult',
+                        name: 'Trent Boult',
+                        role: 'Bowler',
+                        number: '18',
+                        rating: '8.5',
+                        seasonHeadline: '19 Wickets • 7.64 Econ',
+                        highlights: ['Powerplay New-Ball Swing Specialist', '120+ IPL Wickets', '22 First-Over Powerplay Wickets'],
+                        stats: [
+                            { label: 'Wickets', val: '19' },
+                            { label: 'Economy', val: '7.64' },
+                            { label: 'Dot Ball %', val: '41.2%' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'ars-fc',
+                sport: 'FOOTBALL',
+                code: 'ARS',
+                name: 'Arsenal FC',
+                league: 'Premier League',
+                city: 'North London, UK',
+                venue: 'Emirates Stadium',
+                coach: 'Mikel Arteta (Manager)',
+                recordLabel: '11W-3D-2L (68.8% Win)',
+                winPct: 68.8,
+                standing: '2nd in Premier League',
+                form: ['W', 'D', 'W', 'W', 'D'],
+                badgeStyle: 'bg-red-50 text-brand-crimson border-red-200',
+                overview: 'Built around structured high pressing, inverted full-back rotations, set-piece precision, and one of Europe’s stingiest defensive blocks.',
+                recentMatches: [
+                    { label: 'vs Liverpool (EPL)', outcome: 'Drew 2-2', badge: 'D' },
+                    { label: 'vs West Ham (EPL)', outcome: 'Won 3-1', badge: 'W' }
+                ],
+                upcomingMatches: [
+                    { label: 'vs Everton (EPL)', date: 'Dec 14, 2026 • 20:00 IST' }
+                ],
+                roster: [
+                    {
+                        id: 'bukayo-saka',
+                        name: 'Bukayo Saka',
+                        role: 'Forward',
+                        number: '7',
+                        rating: '9.3',
+                        seasonHeadline: '10 Goals • 9 Assists',
+                        highlights: ['Back-to-Back Club Player of the Year', 'Top Premier League Chance Creator', '19 Combined G/A in 16 Apps'],
+                        stats: [
+                            { label: 'Goals', val: '10' },
+                            { label: 'Assists', val: '9' },
+                            { label: 'Key Passes/90', val: '3.1' }
+                        ]
+                    },
+                    {
+                        id: 'martin-odegaard',
+                        name: 'Martin Ødegaard',
+                        role: 'Midfielder',
+                        number: '8',
+                        rating: '9.0',
+                        seasonHeadline: '6 Goals • 6 Assists',
+                        highlights: ['Club Captain & Half-Space Architect', 'League-High Progressive Passes', '89.4% Final-Third Pass Acc.'],
+                        stats: [
+                            { label: 'Goals', val: '6' },
+                            { label: 'Assists', val: '6' },
+                            { label: 'Prog. Passes', val: '134' }
+                        ]
+                    },
+                    {
+                        id: 'william-saliba',
+                        name: 'William Saliba',
+                        role: 'Defender',
+                        number: '2',
+                        rating: '8.9',
+                        seasonHeadline: '8 Clean Sheets • 74% Duels Won',
+                        highlights: ['Premier League Team of the Season', 'Elite Recovery Pace & 1v1 Defending', '92.6% Pass Completion'],
+                        stats: [
+                            { label: 'Clean Sheets', val: '8' },
+                            { label: 'Duel Win %', val: '74.2%' },
+                            { label: 'Pass Acc.', val: '92.6%' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'rma-fc',
+                sport: 'FOOTBALL',
+                code: 'RMA',
+                name: 'Real Madrid CF',
+                league: 'La Liga & Champions League',
+                city: 'Madrid, Spain',
+                venue: 'Santiago Bernabéu',
+                coach: 'Carlo Ancelotti (Manager)',
+                recordLabel: '13W-2D-1L (81.3% Win)',
+                winPct: 81.3,
+                standing: '1st in La Liga',
+                form: ['W', 'W', 'W', 'D', 'W'],
+                badgeStyle: 'bg-slate-100 text-brand-ink border-slate-300',
+                overview: 'Record 15-time European champions blending blistering transition speed, midfield poise, and decisive knockout-stage composure.',
+                recentMatches: [
+                    { label: 'vs FC Barcelona (La Liga)', outcome: 'Won 3-1', badge: 'W' },
+                    { label: 'vs Getafe (La Liga)', outcome: 'Won 2-0', badge: 'W' }
+                ],
+                upcomingMatches: [
+                    { label: 'vs Rayo Vallecano', date: 'Dec 14, 2026 • 01:30 IST' }
+                ],
+                roster: [
+                    {
+                        id: 'kylian-mbappe',
+                        name: 'Kylian Mbappé',
+                        role: 'Forward',
+                        number: '9',
+                        rating: '9.4',
+                        seasonHeadline: '17 Goals • 5 Assists',
+                        highlights: ['World Cup Golden Boot Winner', '36.4 km/h Top Sprint Speed', '0.94 Goals per 90 Mins'],
+                        stats: [
+                            { label: 'Goals', val: '17' },
+                            { label: 'Assists', val: '5' },
+                            { label: 'xG / 90', val: '0.86' }
+                        ]
+                    },
+                    {
+                        id: 'jude-bellingham',
+                        name: 'Jude Bellingham',
+                        role: 'Midfielder',
+                        number: '5',
+                        rating: '9.1',
+                        seasonHeadline: '11 Goals • 7 Assists',
+                        highlights: ['La Liga Player of the Season', 'Late-Box Arriving Threat', '8.2 km High-Intensity Distance'],
+                        stats: [
+                            { label: 'Goals', val: '11' },
+                            { label: 'Assists', val: '7' },
+                            { label: 'Shot-Creating', val: '4.6/90' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'bos-nba',
+                sport: 'NBA',
+                code: 'BOS',
+                name: 'Boston Celtics',
+                league: 'NBA Eastern Conference',
+                city: 'Boston, MA',
+                venue: 'TD Garden',
+                coach: 'Joe Mazzulla (Head Coach)',
+                recordLabel: '19-5 (79.2% Win)',
+                winPct: 79.2,
+                standing: '1st in NBA East',
+                form: ['W', 'W', 'W', 'W', 'W'],
+                badgeStyle: 'bg-emerald-50 text-brand-emerald border-emerald-200',
+                overview: 'A spacing-heavy, switch-versatile championship core powered by high-volume three-point shooting and disciplined rim protection.',
+                recentMatches: [
+                    { label: 'vs Milwaukee Bucks', outcome: 'Won 121-108', badge: 'W' },
+                    { label: '@ LA Lakers', outcome: 'Lost 111-114', badge: 'L' }
+                ],
+                upcomingMatches: [
+                    { label: 'vs Detroit Pistons', date: 'Dec 10, 2026 • 06:00 IST' }
+                ],
+                roster: [
+                    {
+                        id: 'jayson-tatum',
+                        name: 'Jayson Tatum',
+                        role: 'Forward',
+                        number: '0',
+                        rating: '9.2',
+                        seasonHeadline: '29.1 PPG • 8.4 RPG • 5.8 APG',
+                        highlights: ['NBA Champion & 5x All-NBA', 'All-Around Two-Way Wing', '39.2% Three-Point Shooting'],
+                        stats: [
+                            { label: 'PPG', val: '29.1' },
+                            { label: 'RPG', val: '8.4' },
+                            { label: 'APG', val: '5.8' }
+                        ]
+                    },
+                    {
+                        id: 'jaylen-brown',
+                        name: 'Jaylen Brown',
+                        role: 'Guard',
+                        number: '7',
+                        rating: '8.8',
+                        seasonHeadline: '25.0 PPG • 5.6 RPG • 4.2 APG',
+                        highlights: ['NBA Finals MVP', 'Elite Midrange & Rim Finisher', 'Perimeter Point-of-Attack Stopper'],
+                        stats: [
+                            { label: 'PPG', val: '25.0' },
+                            { label: 'FG %', val: '50.4%' },
+                            { label: 'RPG', val: '5.6' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'okc-nba',
+                sport: 'NBA',
+                code: 'OKC',
+                name: 'Oklahoma City Thunder',
+                league: 'NBA Western Conference',
+                city: 'Oklahoma City, OK',
+                venue: 'Paycom Center',
+                coach: 'Mark Daigneault (Head Coach)',
+                recordLabel: '19-5 (79.2% Win)',
+                winPct: 79.2,
+                standing: '1st in NBA West',
+                form: ['W', 'W', 'W', 'W', 'L'],
+                badgeStyle: 'bg-amber-50 text-brand-amber border-amber-200',
+                overview: 'Young, fast, and disruptive on both ends—ranking at the top of the Western Conference with a 105.4 defensive rating and surgical half-court pace.',
+                recentMatches: [
+                    { label: 'vs New Orleans Pelicans', outcome: 'Won 119-103', badge: 'W' },
+                    { label: 'vs Utah Jazz', outcome: 'Won 128-105', badge: 'W' }
+                ],
+                upcomingMatches: [
+                    { label: 'vs Dallas Mavericks', date: 'Dec 9, 2026 • 06:30 IST' }
+                ],
+                roster: [
+                    {
+                        id: 'shai-gilgeous-alexander',
+                        name: 'Shai Gilgeous-Alexander',
+                        role: 'Guard',
+                        number: '2',
+                        rating: '9.4',
+                        seasonHeadline: '29.8 PPG • 6.4 APG • 2.1 SPG',
+                        highlights: ['All-NBA First Team Guard', 'Unmatched Pull-Up & Paint Touch', '52.8% Field Goal Efficiency'],
+                        stats: [
+                            { label: 'PPG', val: '29.8' },
+                            { label: 'APG', val: '6.4' },
+                            { label: 'SPG', val: '2.1' }
+                        ]
+                    },
+                    {
+                        id: 'chet-holmgren',
+                        name: 'Chet Holmgren',
+                        role: 'Center',
+                        number: '7',
+                        rating: '8.6',
+                        seasonHeadline: '17.6 PPG • 8.9 RPG • 2.7 BPG',
+                        highlights: ['Floor-Spacing Rim Protector', '38.6% Three-Point Shooter', 'High-Efficiency Pick-and-Pop'],
+                        stats: [
+                            { label: 'PPG', val: '17.6' },
+                            { label: 'RPG', val: '8.9' },
+                            { label: 'BPG', val: '2.7' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'alcaraz-atp',
+                sport: 'TENNIS',
+                code: 'ALC',
+                name: 'Carlos Alcaraz Camp',
+                league: 'ATP World Tour',
+                city: 'Murcia, Spain',
+                venue: 'ATP Tour / All-Surface',
+                coach: 'Juan Carlos Ferrero',
+                recordLabel: '58-10 (85.3% Win)',
+                winPct: 85.3,
+                standing: 'World #2 • 9,810 Pts',
+                form: ['W', 'W', 'W', 'W', 'W'],
+                badgeStyle: 'bg-amber-50 text-brand-amber border-amber-200',
+                overview: 'Explosive baseline athleticism paired with subtle drop-shot craft and net aggression across hard courts, clay, and grass.',
+                recentMatches: [
+                    { label: 'ATP Finals Final • Turin', outcome: 'Def. Sinner (3 Sets)', badge: 'W' },
+                    { label: 'ATP Finals SF • Turin', outcome: 'Def. Zverev', badge: 'W' }
+                ],
+                upcomingMatches: [
+                    { label: 'Australian Open Prep', date: 'Jan 12, 2027 • Melbourne' }
+                ],
+                roster: [
+                    {
+                        id: 'carlos-alcaraz',
+                        name: 'Carlos Alcaraz',
+                        role: 'Singles Star',
+                        number: '#2',
+                        rating: '9.4',
+                        seasonHeadline: '6 Tour Titles • 34.8% Break Rate',
+                        highlights: ['Multi-Surface Grand Slam Champion', 'ATP Finals Singles Champion', '134 km/h Avg Forehand'],
+                        stats: [
+                            { label: 'Win %', val: '85.3%' },
+                            { label: 'Break %', val: '34.8%' },
+                            { label: '2026 Titles', val: '6' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'sinner-atp',
+                sport: 'TENNIS',
+                code: 'SIN',
+                name: 'Jannik Sinner Camp',
+                league: 'ATP World Tour',
+                city: 'Sesto, Italy',
+                venue: 'ATP Tour / Hard & Indoor',
+                coach: 'Simone Vagnozzi & Darren Cahill',
+                recordLabel: '64-7 (90.1% Win)',
+                winPct: 90.1,
+                standing: 'World #1 • 11,240 Pts',
+                form: ['W', 'W', 'W', 'W', 'L'],
+                badgeStyle: 'bg-blue-50 text-brand-royal border-blue-200',
+                overview: 'World No. 1 known for relentless baseline depth, rapid two-handed backhand redirection, and a 91.4% service-hold rate.',
+                recentMatches: [
+                    { label: 'ATP Finals Final • Turin', outcome: 'Runner-Up vs Alcaraz', badge: 'L' },
+                    { label: 'ATP Finals RR • Turin', outcome: 'Def. Medvedev', badge: 'W' }
+                ],
+                upcomingMatches: [
+                    { label: 'Australian Open Prep', date: 'Jan 12, 2027 • Melbourne' }
+                ],
+                roster: [
+                    {
+                        id: 'jannik-sinner',
+                        name: 'Jannik Sinner',
+                        role: 'Singles Star',
+                        number: '#1',
+                        rating: '9.5',
+                        seasonHeadline: '11,240 ATP Pts • 91.4% Hold',
+                        highlights: ['ATP World No. 1', '90.1% Season Win Rate', 'Elite Return & Baseline Consistency'],
+                        stats: [
+                            { label: 'Win %', val: '90.1%' },
+                            { label: 'Service Hold', val: '91.4%' },
+                            { label: 'ATP Points', val: '11,240' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // --- APPLICATION STATE ---
+        let state = {
+            sport: 'ALL',
+            search: '',
+            sortMode: 'FEATURED',
+            selectedTeamId: 'ind-cricket',
+            roleFilter: 'ALL',
+            selectedPlayerId: 'virat-kohli'
+        };
+
+        // --- FILTER & SELECTION HANDLERS ---
+        function setSportFilter(sport) {
+            state.sport = sport;
+            document.querySelectorAll('.sport-pill').forEach(btn => {
+                btn.className = btn.dataset.sport === sport
+                    ? 'sport-pill bg-brand-ink text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0'
+                    : 'sport-pill bg-brand-subtle hover:bg-slate-200 text-brand-secondary text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0';
+            });
+            renderDirectoryAndSyncSelection();
+        }
+
+        function setSortMode(mode) {
+            state.sortMode = mode;
+            renderDirectory();
+        }
+
+        function resetFilters() {
+            state.sport = 'ALL';
+            state.search = '';
+            state.sortMode = 'FEATURED';
+            document.getElementById('sort-select').value = 'FEATURED';
+            document.getElementById('header-search-input').value = '';
+            const mobileInput = document.getElementById('mobile-search-input');
+            if (mobileInput) mobileInput.value = '';
+            document.querySelectorAll('.sport-pill').forEach(btn => {
+                btn.className = btn.dataset.sport === 'ALL'
+                    ? 'sport-pill bg-brand-ink text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0'
+                    : 'sport-pill bg-brand-subtle hover:bg-slate-200 text-brand-secondary text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0';
+            });
+            renderDirectoryAndSyncSelection();
+        }
+
+        function getFilteredTeams() {
+            const q = state.search.trim().toLowerCase();
+            let list = teamsDirectoryData.filter(team => {
+                const okSport = state.sport === 'ALL' || team.sport === state.sport;
+                if (!okSport) return false;
+                if (!q) return true;
+                const matchTeam = team.name.toLowerCase().includes(q)
+                    || team.league.toLowerCase().includes(q)
+                    || team.city.toLowerCase().includes(q)
+                    || team.venue.toLowerCase().includes(q);
+                const matchPlayer = team.roster.some(p => p.name.toLowerCase().includes(q) || p.role.toLowerCase().includes(q));
+                return matchTeam || matchPlayer;
+            });
+
+            if (state.sortMode === 'WIN_PCT') {
+                list = [...list].sort((a, b) => b.winPct - a.winPct);
+            } else if (state.sortMode === 'ROSTER_SIZE') {
+                list = [...list].sort((a, b) => b.roster.length - a.roster.length);
+            }
+            return list;
+        }
+
+        function renderDirectoryAndSyncSelection() {
+            const filtered = renderDirectory();
+            if (filtered.length > 0 && !filtered.some(t => t.id === state.selectedTeamId)) {
+                selectTeam(filtered[0].id, false);
+            } else {
+                renderClubProfile();
+                renderAthleteDetail();
+            }
+        }
+
+        function selectTeam(teamId, shouldScroll = true) {
+            state.selectedTeamId = teamId;
+            state.roleFilter = 'ALL';
+            const team = teamsDirectoryData.find(t => t.id === teamId) || teamsDirectoryData[0];
+            state.selectedPlayerId = team.roster[0]?.id || null;
+
+            renderDirectory();
+            renderClubProfile();
+            renderAthleteDetail();
+
+            if (shouldScroll && window.innerWidth < 1024) {
+                document.getElementById('team-workspace-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function setRoleFilter(role) {
+            state.roleFilter = role;
+            const team = teamsDirectoryData.find(t => t.id === state.selectedTeamId) || teamsDirectoryData[0];
+            const matching = role === 'ALL' ? team.roster : team.roster.filter(p => p.role === role);
+            if (matching.length > 0 && !matching.some(p => p.id === state.selectedPlayerId)) {
+                state.selectedPlayerId = matching[0].id;
+            }
+            renderClubProfile();
+            renderAthleteDetail();
+        }
+
+        function selectPlayer(playerId) {
+            state.selectedPlayerId = playerId;
+            renderClubProfile();
+            renderAthleteDetail();
+        }
+
+        // --- RENDERERS ---
+        function renderFormBadges(formArr) {
+            return `<div class="flex items-center gap-1">${formArr.map(res => {
+                let cls = 'bg-slate-200 text-brand-secondary';
+                if (res === 'W') cls = 'bg-emerald-100 text-brand-emerald border border-emerald-200';
+                else if (res === 'L') cls = 'bg-red-100 text-brand-crimson border border-red-200';
+                else if (res === 'D') cls = 'bg-amber-100 text-brand-amber border border-amber-200';
+                return `<span class="w-5 h-5 rounded text-[10px] font-extrabold flex items-center justify-center ${cls}">${res}</span>`;
+            }).join('')}</div>`;
+        }
+
+        function renderDirectory() {
+            const list = getFilteredTeams();
+            const grid = document.getElementById('teams-directory-grid');
+            document.getElementById('directory-count').textContent = `${list.length} ${list.length === 1 ? 'Profile' : 'Profiles'}`;
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-brand-surface border border-brand-border rounded-2xl p-8 text-center shadow-2xs space-y-2">
+                        <div class="font-display font-bold text-brand-ink">No matching teams or athletes</div>
+                        <p class="text-xs text-brand-muted">Try another sport tab or clear your search query.</p>
+                        <button onclick="resetFilters()" class="mt-2 bg-brand-royal text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">Reset Filters</button>
+                    </div>`;
+                return list;
+            }
+
+            grid.innerHTML = list.map(team => {
+                const active = team.id === state.selectedTeamId;
+                return `
+                    <div onclick="selectTeam('${team.id}')" class="bg-brand-surface rounded-2xl p-4 border transition cursor-pointer flex flex-col justify-between ${active ? 'border-brand-royal ring-2 ring-blue-600/15 shadow-md' : 'border-brand-border hover:border-blue-300 shadow-2xs hover:shadow-md'}">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-brand-subtle text-brand-secondary">${team.sport}</span>
+                                <span class="text-[11px] font-bold text-brand-royal truncate">${team.standing}</span>
+                            </div>
+
+                            <div class="flex items-center gap-3">
+                                <span class="w-11 h-11 rounded-xl border flex items-center justify-center font-display font-extrabold text-sm shrink-0 ${team.badgeStyle}">${team.code}</span>
+                                <div class="min-w-0">
+                                    <h3 class="font-display font-bold text-base text-brand-ink truncate">${team.name}</h3>
+                                    <p class="text-[11px] text-brand-muted truncate">${team.city}</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-brand-subtle/70 border border-brand-border rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+                                <span class="text-[11px] text-brand-muted font-medium">Record</span>
+                                <span class="font-bold text-brand-emerald">${team.recordLabel}</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-brand-border flex items-center justify-between">
+                            ${renderFormBadges(team.form)}
+                            <span class="text-xs font-bold text-brand-royal flex items-center gap-1">
+                                View Team Hub <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </span>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            lucide.createIcons();
+            return list;
+        }
+
+        function renderClubProfile() {
+            const team = teamsDirectoryData.find(t => t.id === state.selectedTeamId) || teamsDirectoryData[0];
+            const panel = document.getElementById('club-profile-panel');
+
+            const roles = ['ALL', ...Array.from(new Set(team.roster.map(p => p.role)))];
+            const filteredRoster = state.roleFilter === 'ALL'
+                ? team.roster
+                : team.roster.filter(p => p.role === state.roleFilter);
+
+            panel.innerHTML = `
+                <!-- Club Header Banner -->
+                <div class="p-5 sm:p-6 bg-gradient-to-b from-brand-subtle/80 to-brand-surface border-b border-brand-border space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl border flex items-center justify-center font-display font-extrabold text-lg shrink-0 shadow-2xs ${team.badgeStyle}">
+                                ${team.code}
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-royal">${team.league}</span>
+                                    <span class="text-xs font-bold text-brand-emerald">• ${team.standing}</span>
+                                </div>
+                                <h2 class="font-display text-2xl font-bold text-brand-ink">${team.name}</h2>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 self-start sm:self-auto">
+                            <a href="standings.html" class="px-3 py-1.5 rounded-xl bg-brand-subtle hover:bg-blue-50 border border-brand-border text-xs font-bold text-brand-ink hover:text-brand-royal transition">
+                                League Table
+                            </a>
+                            <a href="scores.html" class="px-3 py-1.5 rounded-xl bg-brand-royal hover:bg-blue-800 text-white text-xs font-bold transition shadow-2xs">
+                                Live Matches
+                            </a>
+                        </div>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-brand-secondary leading-relaxed">${team.overview}</p>
+
+                    <!-- Venue, Coach & Record Strip -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="bg-brand-surface border border-brand-border rounded-xl p-3">
+                            <div class="text-[10px] font-extrabold uppercase text-brand-muted mb-0.5">Home Venue</div>
+                            <div class="font-bold text-brand-ink flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-royal shrink-0"></i> <span class="truncate">${team.venue}</span></div>
+                        </div>
+                        <div class="bg-brand-surface border border-brand-border rounded-xl p-3">
+                            <div class="text-[10px] font-extrabold uppercase text-brand-muted mb-0.5">Leadership</div>
+                            <div class="font-bold text-brand-ink truncate">${team.coach}</div>
+                        </div>
+                        <div class="bg-brand-surface border border-brand-border rounded-xl p-3">
+                            <div class="text-[10px] font-extrabold uppercase text-brand-muted mb-0.5">Season Record</div>
+                            <div class="font-bold text-brand-emerald">${team.recordLabel}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Results & Upcoming Fixtures -->
+                <div class="p-5 sm:p-6 border-b border-brand-border grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div class="space-y-2">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-brand-muted">Recent Results</div>
+                        ${team.recentMatches.map(m => {
+                            const bClass = m.badge === 'W' ? 'bg-emerald-100 text-brand-emerald' : (m.badge === 'LIVE' ? 'bg-red-100 text-brand-crimson' : 'bg-slate-200 text-brand-secondary');
+                            return `
+                                <div class="p-3 rounded-xl bg-brand-subtle/60 border border-brand-border flex items-center justify-between gap-2">
+                                    <div>
+                                        <div class="font-bold text-brand-ink">${m.label}</div>
+                                        <div class="text-[11px] text-brand-secondary">${m.outcome}</div>
+                                    </div>
+                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${bClass}">${m.badge}</span>
+                                </div>`;
+                        }).join('')}
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-brand-muted">Upcoming Fixtures</div>
+                        ${team.upcomingMatches.map(u => `
+                            <div class="p-3 rounded-xl bg-brand-subtle/60 border border-brand-border flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="font-bold text-brand-ink">${u.label}</div>
+                                    <div class="text-[11px] text-brand-royal font-semibold">${u.date}</div>
+                                </div>
+                                <a href="scores.html" class="text-[11px] font-bold text-brand-royal hover:underline shrink-0">Preview →</a>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Squad Roster with Role/Position Filter -->
+                <div class="p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-brand-ink">Active Squad & Key Athletes</h3>
+                            <p class="text-xs text-brand-muted">Click any player row to load their detailed stat card</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                            ${roles.map(r => `
+                                <button onclick="setRoleFilter('${r}')" class="px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer shrink-0 ${state.roleFilter === r ? 'bg-brand-royal text-white' : 'bg-brand-subtle text-brand-secondary hover:text-brand-ink'}">
+                                    ${r === 'ALL' ? 'All Roles' : r}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="divide-y divide-brand-border border border-brand-border rounded-xl overflow-hidden">
+                        ${filteredRoster.map(p => {
+                            const selected = p.id === state.selectedPlayerId;
+                            return `
+                                <div onclick="selectPlayer('${p.id}')" class="p-3.5 sm:px-4 flex items-center justify-between gap-3 transition cursor-pointer ${selected ? 'bg-blue-50/80 border-l-4 border-l-brand-royal' : 'bg-brand-surface hover:bg-brand-subtle/60'}">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <span class="w-8 h-8 rounded-lg bg-brand-subtle border border-brand-border flex items-center justify-center font-display font-extrabold text-xs text-brand-ink shrink-0">
+                                            ${p.number}
+                                        </span>
+                                        <div class="min-w-0">
+                                            <div class="font-bold text-sm text-brand-ink truncate">${p.name}</div>
+                                            <div class="text-[11px] text-brand-muted font-medium truncate">${p.role} • ${p.seasonHeadline}</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3 shrink-0">
+                                        <div class="text-right">
+                                            <div class="text-[10px] font-extrabold uppercase text-brand-muted">Form Index</div>
+                                            <div class="font-display font-extrabold text-sm text-brand-emerald">${p.rating}</div>
+                                        </div>
+                                        <i data-lucide="chevron-right" class="w-4 h-4 text-brand-royal"></i>
+                                    </div>
+                                </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+
+            lucide.createIcons();
+        }
+
+        function renderAthleteDetail() {
+            const team = teamsDirectoryData.find(t => t.id === state.selectedTeamId) || teamsDirectoryData[0];
+            const player = team.roster.find(p => p.id === state.selectedPlayerId) || team.roster[0];
+            const panel = document.getElementById('athlete-detail-panel');
+            if (!player) return;
+
+            const initials = player.name.split(' ').map(n => n[0]).join('').slice(0, 2);
+
+            panel.innerHTML = `
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between border-b border-brand-border pb-3">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-royal flex items-center gap-1.5">
+                            <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Athlete Stat Card
+                        </span>
+                        <span class="text-xs font-extrabold text-brand-emerald bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                            Rating ${player.rating} / 10
+                        </span>
+                    </div>
+
+                    <!-- Athlete Identity -->
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-royal to-blue-800 text-white font-display font-extrabold text-lg flex items-center justify-center shrink-0 shadow-sm">
+                            ${initials}
+                        </div>
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-brand-ink">${player.name}</h3>
+                            <p class="text-xs text-brand-secondary font-medium">${player.role} • ${team.name}</p>
+                            <p class="text-xs font-bold text-brand-royal mt-0.5">${player.seasonHeadline}</p>
+                        </div>
+                    </div>
+
+                    <!-- Key Season Stats Grid -->
+                    <div class="grid grid-cols-3 gap-2.5">
+                        ${player.stats.map(st => `
+                            <div class="bg-brand-subtle/80 border border-brand-border rounded-xl p-3 text-center">
+                                <div class="font-display font-extrabold text-lg text-brand-ink">${st.val}</div>
+                                <div class="text-[10px] font-bold uppercase text-brand-muted mt-0.5">${st.label}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Career & Season Highlights -->
+                    <div class="space-y-2 pt-1">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-brand-muted">Career & Telemetry Highlights</div>
+                        <ul class="space-y-2 text-xs">
+                            ${player.highlights.map(h => `
+                                <li class="p-2.5 rounded-xl bg-brand-subtle/60 border border-brand-border flex items-start gap-2 font-medium text-brand-ink">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-emerald shrink-0 mt-0.5"></i>
+                                    <span>${h}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+
+                    <!-- Cross-Page Action Link -->
+                    <div class="pt-3 border-t border-brand-border flex items-center justify-between text-xs">
+                        <a href="news.html" class="font-bold text-brand-royal hover:underline flex items-center gap-1">
+                            Read Tactical Features <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <a href="scores.html" class="font-semibold text-brand-secondary hover:text-brand-ink">
+                            Match Center →
+                        </a>
+                    </div>
+                </div>
+            `;
+
+            lucide.createIcons();
+        }
+
+        // --- LIVE TV MODAL & INITIALIZATION ---
+        function openLiveTvModal() {
+            document.getElementById('livetv-modal').classList.remove('hidden');
+        }
+        function closeLiveTvModal() {
+            document.getElementById('livetv-modal').classList.add('hidden');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderDirectoryAndSyncSelection();
+
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('mobile-nav').classList.toggle('hidden');
+            });
+
+            ['header-search-input', 'mobile-search-input'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', (e) => {
+                        state.search = e.target.value;
+                        renderDirectoryAndSyncSelection();
+                    });
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeLiveTvModal();
+            });
+            document.getElementById('livetv-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'livetv-modal') closeLiveTvModal();
+            });
+        });
+    </script>
+</body>
+</html>

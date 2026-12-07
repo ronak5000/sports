@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APEX SPORTS | Live Scores & Interactive Match Center</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk for crisp athletic editorial typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            canvas: '#F8FAFC',   // Crisp off-white background
+                            surface: '#FFFFFF',  // Pure white elevated cards
+                            subtle: '#F1F5F9',   // Soft cool-slate tint
+                            border: '#E2E8F0',   // Clean hairline borders
+                            ink: '#0F172A',      // Deep slate primary text
+                            muted: '#475569',    // Secondary editorial text
+                            royal: '#1D4ED8',    // Primary brand highlight
+                            accent: '#DC2626',   // Live / breaking crimson
+                            emerald: '#059669',  // Win probability / positive stats
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-brand-canvas text-brand-ink font-sans antialiased selection:bg-brand-royal selection:text-white">
+
+    <!-- ==================== 1. CONSISTENT EDITORIAL NAVIGATION BAR ==================== -->
+    <header class="bg-brand-surface/95 backdrop-blur-md border-b border-brand-border sticky top-0 z-40 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo & Primary Links -->
+            <div class="flex items-center gap-8">
+                <a href="index.html" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-royal to-blue-800 flex items-center justify-center shadow-md shadow-blue-600/20 group-hover:scale-105 transition">
+                        <i data-lucide="zap" class="w-5 h-5 text-white fill-white"></i>
+                    </div>
+                    <div class="font-display font-bold text-xl tracking-tight text-brand-ink">
+                        APEX<span class="text-brand-royal">SPORTS</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-1">
+                    <a href="index.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-muted hover:text-brand-ink hover:bg-brand-subtle transition">Home</a>
+                    <a href="scores.html" class="px-3 py-2 rounded-lg text-sm font-bold text-brand-royal bg-blue-50 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-brand-accent animate-ping"></span>
+                        Live Scores
+                    </a>
+                    <a href="news.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-muted hover:text-brand-ink hover:bg-brand-subtle transition">News</a>
+                    <a href="standings.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-muted hover:text-brand-ink hover:bg-brand-subtle transition">Standings</a>
+                    <a href="teams.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-muted hover:text-brand-ink hover:bg-brand-subtle transition">Teams</a>
+                </nav>
+            </div>
+
+            <!-- Right Controls: Live TV Badge, Auth Links, Mobile Menu -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="hidden lg:flex items-center gap-1.5 text-[11px] font-bold text-brand-emerald bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                    <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                    <span>TELEMETRY SYNCED</span>
+                </div>
+
+                <!-- Live TV / Watch Badge -->
+                <button onclick="openLiveStreamModal()" class="flex items-center gap-1.5 bg-brand-accent hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-sm shadow-red-600/20 transition cursor-pointer">
+                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                    <span>LIVE TV</span>
+                    <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+                </button>
+
+                <!-- Sign In / Join Links -->
+                <div class="hidden sm:flex items-center gap-2 pl-2 border-l border-brand-border text-xs">
+                    <button onclick="openAuthModal('Sign In')" class="font-semibold text-brand-muted hover:text-brand-ink px-2.5 py-1.5 rounded-lg hover:bg-brand-subtle transition cursor-pointer">Sign In</button>
+                    <button onclick="openAuthModal('Join Apex+')" class="font-bold bg-brand-royal hover:bg-blue-800 text-white px-3.5 py-1.5 rounded-full transition shadow-xs cursor-pointer">Join</button>
+                </div>
+
+                <!-- Mobile Hamburger -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg bg-brand-subtle border border-brand-border text-brand-ink hover:bg-slate-200 cursor-pointer">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Nav -->
+        <div id="mobile-nav" class="hidden md:hidden bg-brand-surface border-t border-brand-border px-4 py-3 space-y-2.5 shadow-lg">
+            <div class="grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+                <a href="index.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Home</a>
+                <a href="scores.html" class="bg-blue-50 border border-blue-200 py-2 rounded-lg text-brand-royal font-bold">Live Scores</a>
+                <a href="news.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">News</a>
+                <a href="standings.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Standings</a>
+                <a href="teams.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Teams</a>
+                <button onclick="openAuthModal('Sign In')" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Sign In</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 2. TOP SCOREBOARD CONTROL BAR ==================== -->
+    <section class="bg-brand-surface border-b border-brand-border shadow-2xs">
+        <div class="max-w-7xl mx-auto px-4 py-4 space-y-3.5">
+            <!-- Row 1: Page Title + Date Selector + Live Match Search -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <h1 class="font-display text-2xl font-bold text-brand-ink">Live Scores & Match Center</h1>
+                    <span id="live-counter-badge" class="bg-red-50 border border-red-200 text-brand-accent text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+                        4 LIVE NOW
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Date Selector Pills -->
+                    <div class="flex items-center bg-brand-subtle p-1 rounded-xl border border-brand-border text-xs">
+                        <button onclick="setDateFilter('YESTERDAY')" data-date="YESTERDAY" class="date-pill px-3 py-1 rounded-lg font-semibold text-brand-muted hover:text-brand-ink transition cursor-pointer">Yesterday</button>
+                        <button onclick="setDateFilter('TODAY')" data-date="TODAY" class="date-pill px-3 py-1 rounded-lg font-bold bg-brand-surface text-brand-royal shadow-2xs transition cursor-pointer">Today, Dec 7</button>
+                        <button onclick="setDateFilter('TOMORROW')" data-date="TOMORROW" class="date-pill px-3 py-1 rounded-lg font-semibold text-brand-muted hover:text-brand-ink transition cursor-pointer">Tomorrow</button>
+                    </div>
+
+                    <!-- Search Matches Input -->
+                    <div class="relative flex-1 sm:flex-initial">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input id="match-search" type="text" placeholder="Filter teams, tournaments..." 
+                            class="bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-xl pl-9 pr-3.5 py-1.5 text-xs text-brand-ink placeholder:text-slate-400 w-full sm:w-56 transition">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Sport Filter Pills & Status Tabs -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-brand-border">
+                <!-- Sport Filter Pills -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+                    <button onclick="setSportFilter('ALL')" data-sport="ALL" class="sport-pill bg-brand-ink text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0">All Sports</button>
+                    <button onclick="setSportFilter('CRICKET')" data-sport="CRICKET" class="sport-pill bg-brand-subtle hover:bg-slate-200 text-brand-muted text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0">Cricket</button>
+                    <button onclick="setSportFilter('FOOTBALL')" data-sport="FOOTBALL" class="sport-pill bg-brand-subtle hover:bg-slate-200 text-brand-muted text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0">Football</button>
+                    <button onclick="setSportFilter('NBA')" data-sport="NBA" class="sport-pill bg-brand-subtle hover:bg-slate-200 text-brand-muted text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0">NBA</button>
+                    <button onclick="setSportFilter('TENNIS')" data-sport="TENNIS" class="sport-pill bg-brand-subtle hover:bg-slate-200 text-brand-muted text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0">Tennis</button>
+                </div>
+
+                <!-- Status Filter Tabs -->
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] font-bold uppercase text-brand-muted mr-1">Status:</span>
+                    <button onclick="setStatusFilter('ALL')" data-status="ALL" class="status-pill bg-blue-50 border border-blue-200 text-brand-royal text-xs font-bold px-3 py-1 rounded-lg transition cursor-pointer">All</button>
+                    <button onclick="setStatusFilter('LIVE')" data-status="LIVE" class="status-pill bg-brand-surface border border-brand-border hover:bg-brand-subtle text-brand-muted text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-brand-accent"></span> Live
+                    </button>
+                    <button onclick="setStatusFilter('UPCOMING')" data-status="UPCOMING" class="status-pill bg-brand-surface border border-brand-border hover:bg-brand-subtle text-brand-muted text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer">Upcoming</button>
+                    <button onclick="setStatusFilter('FINISHED')" data-status="FINISHED" class="status-pill bg-brand-surface border border-brand-border hover:bg-brand-subtle text-brand-muted text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer">Finished</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. TWO-COLUMN SPLIT WORKSPACE ==================== -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT COLUMN (5 Cols): Grouped Multi-Sport Match Cards -->
+            <div class="lg:col-span-5 space-y-5" id="scoreboard-list">
+                <!-- Populated dynamically via JavaScript -->
+            </div>
+
+            <!-- RIGHT COLUMN (7 Cols): Sticky Interactive Match Center Theater -->
+            <div class="lg:col-span-7 lg:sticky lg:top-20" id="match-center-wrapper">
+                <div id="match-center-panel" class="bg-brand-surface border border-brand-border rounded-2xl shadow-md overflow-hidden">
+                    <!-- Populated dynamically via JavaScript -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ==================== LIVE TV BROADCAST MODAL ==================== -->
+    <div id="media-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
+            <div class="px-5 py-3.5 border-b border-brand-border flex items-center justify-between bg-brand-subtle">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand-accent animate-ping"></span>
+                    <h3 class="font-bold text-sm text-brand-ink">APEX SPORTS LIVE 1 HD • MULTI-VIEW</h3>
+                </div>
+                <button onclick="closeMediaModal()" class="p-1.5 rounded-lg bg-brand-surface border border-brand-border text-brand-ink hover:bg-slate-100 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="aspect-video bg-slate-900 flex flex-col items-center justify-center p-8 text-center">
+                <div class="w-16 h-16 rounded-full bg-brand-accent/20 border border-brand-accent flex items-center justify-center mb-4">
+                    <i data-lucide="radio" class="w-8 h-8 text-brand-accent animate-pulse"></i>
+                </div>
+                <h4 id="media-stream-heading" class="font-display text-xl font-bold text-white mb-2">Live Match Telemetry Broadcast</h4>
+                <p class="text-xs text-slate-300 max-w-md mb-5">4K HDR Multi-Angle Stream • Real-Time Ball Tracking & Tactical Camera</p>
+                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs text-emerald-400 font-semibold">● 60 FPS Ultra Low Latency</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SIGN IN / JOIN MODAL ==================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-brand-border pb-3">
+                <h3 id="auth-modal-title" class="font-display font-bold text-lg text-brand-ink">Sign In to ApexSports</h3>
+                <button onclick="closeAuthModal()" class="p-1.5 rounded-lg bg-brand-subtle text-brand-ink hover:bg-slate-200 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-brand-muted">Sync your favorite teams, pin live match alerts, and unlock full ball-by-ball telemetry.</p>
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-brand-ink mb-1">Email Address</label>
+                    <input type="email" required placeholder="you@example.com" class="w-full bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-xl px-3.5 py-2 text-xs text-brand-ink">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-brand-ink mb-1">Password</label>
+                    <input type="password" required placeholder="••••••••" class="w-full bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-xl px-3.5 py-2 text-xs text-brand-ink">
+                </div>
+                <button type="submit" class="w-full bg-brand-royal hover:bg-blue-800 text-white font-bold text-xs py-2.5 rounded-xl transition shadow-sm cursor-pointer">Continue</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+    <script>
+        // --- RICH MULTI-SPORT DATASET ---
+        const matchesData = [
+            {
+                id: 'ind-aus-test',
+                sport: 'CRICKET',
+                league: 'Border-Gavaskar Trophy • 3rd Test',
+                venue: 'The Gabba, Brisbane',
+                date: 'TODAY',
+                status: 'LIVE',
+                statusBadge: 'DAY 4 • SESSION 3',
+                summaryText: 'India trail by 42 runs with 6 wickets remaining',
+                t1: { code: 'IND', name: 'India', score: '248/4', sub: '68.4 Ov • RR 3.61', badgeBg: 'bg-blue-50 text-brand-royal border-blue-200' },
+                t2: { code: 'AUS', name: 'Australia', score: '290 & 185', sub: '1st & 2nd Inn', badgeBg: 'bg-amber-50 text-amber-700 border-amber-200' },
+                winProb: { t1: 58, t2: 42 },
+                commentary: [
+                    { time: '68.4', tag: 'FOUR!', isKey: true, text: 'Cummins pitches it up outside off, Rishabh Pant leans into a crisp cover drive that races to the fence!' },
+                    { time: '68.3', tag: '1 RUN', isKey: false, text: 'Tucked off the hips behind square leg for a brisk single.' },
+                    { time: '68.2', tag: 'DOT', isKey: false, text: 'Good length seam-up delivery, defended solidly off the front foot by KL Rahul.' },
+                    { time: '68.1', tag: '2 RUNS', isKey: false, text: 'Clipped through mid-wicket, great running brings them back for the second.' },
+                    { time: '67.5', tag: 'WICKET!', isKey: true, text: 'OUT! Lyon finds sharp turn and bounce, caught at slip! Australia back in the contest.' }
+                ],
+                simulatedPlays: [
+                    { time: '68.5', tag: 'SIX!', isKey: true, text: 'Pant steps down the track and launches Cummins clean over long-on! Massive 92m hit!', score: '254/4', sub: '68.5 Ov • RR 3.69', summary: 'India trail by 36 runs with 6 wickets remaining', p1: 65, p2: 35 },
+                    { time: '68.6', tag: 'FOUR!', isKey: true, text: 'Short and wide, cut fiercely past backward point for four more!', score: '258/4', sub: '69.0 Ov • RR 3.74', summary: 'India trail by 32 runs with 6 wickets remaining', p1: 71, p2: 29 }
+                ],
+                scorecardHtml: `
+                    <div class="space-y-5">
+                        <div>
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-brand-royal mb-2">India 2nd Innings • Batting</div>
+                            <div class="overflow-x-auto border border-brand-border rounded-xl">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-brand-subtle text-brand-muted uppercase text-[11px]">
+                                        <tr><th class="py-2 px-3">Batter</th><th class="py-2 px-3">Dismissal</th><th class="py-2 px-2 text-right">R</th><th class="py-2 px-2 text-right">B</th><th class="py-2 px-2 text-right">4s</th><th class="py-2 px-3 text-right">SR</th></tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-brand-border">
+                                        <tr class="bg-blue-50/30"><td class="py-2 px-3 font-bold text-brand-ink">KL Rahul *</td><td class="py-2 px-3 text-brand-emerald font-medium">not out</td><td class="py-2 px-2 text-right font-bold">84</td><td class="py-2 px-2 text-right text-brand-muted">152</td><td class="py-2 px-2 text-right">9</td><td class="py-2 px-3 text-right font-mono">55.26</td></tr>
+                                        <tr class="bg-blue-50/30"><td class="py-2 px-3 font-bold text-brand-ink">Rishabh Pant *</td><td class="py-2 px-3 text-brand-emerald font-medium">not out</td><td class="py-2 px-2 text-right font-bold">46</td><td class="py-2 px-2 text-right text-brand-muted">51</td><td class="py-2 px-2 text-right">5</td><td class="py-2 px-3 text-right font-mono">90.19</td></tr>
+                                        <tr><td class="py-2 px-3 font-semibold text-brand-ink">Virat Kohli</td><td class="py-2 px-3 text-brand-muted">c Smith b Lyon</td><td class="py-2 px-2 text-right font-bold">42</td><td class="py-2 px-2 text-right text-brand-muted">78</td><td class="py-2 px-2 text-right">4</td><td class="py-2 px-3 text-right font-mono">53.84</td></tr>
+                                        <tr><td class="py-2 px-3 font-semibold text-brand-ink">Yashasvi Jaiswal</td><td class="py-2 px-3 text-brand-muted">lbw b Starc</td><td class="py-2 px-2 text-right font-bold">38</td><td class="py-2 px-2 text-right text-brand-muted">64</td><td class="py-2 px-2 text-right">6</td><td class="py-2 px-3 text-right font-mono">59.37</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-2">Australia • Bowling</div>
+                            <div class="overflow-x-auto border border-brand-border rounded-xl">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-brand-subtle text-brand-muted uppercase text-[11px]">
+                                        <tr><th class="py-2 px-3">Bowler</th><th class="py-2 px-2 text-right">O</th><th class="py-2 px-2 text-right">M</th><th class="py-2 px-2 text-right">R</th><th class="py-2 px-2 text-right">W</th><th class="py-2 px-3 text-right">ECON</th></tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-brand-border">
+                                        <tr><td class="py-2 px-3 font-bold text-brand-ink">Pat Cummins</td><td class="py-2 px-2 text-right">18.4</td><td class="py-2 px-2 text-right">3</td><td class="py-2 px-2 text-right">64</td><td class="py-2 px-2 text-right font-bold text-brand-royal">1</td><td class="py-2 px-3 text-right font-mono">3.42</td></tr>
+                                        <tr><td class="py-2 px-3 font-bold text-brand-ink">Nathan Lyon</td><td class="py-2 px-2 text-right">21.0</td><td class="py-2 px-2 text-right">4</td><td class="py-2 px-2 text-right">72</td><td class="py-2 px-2 text-right font-bold text-brand-royal">2</td><td class="py-2 px-3 text-right font-mono">3.43</td></tr>
+                                        <tr><td class="py-2 px-3 font-bold text-brand-ink">Mitchell Starc</td><td class="py-2 px-2 text-right">16.0</td><td class="py-2 px-2 text-right">2</td><td class="py-2 px-2 text-right">68</td><td class="py-2 px-2 text-right font-bold text-brand-royal">1</td><td class="py-2 px-3 text-right font-mono">4.25</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>`,
+                stats: [
+                    { label: 'Run Rate (Current Inn)', v1: '3.61', v2: '3.12', p1: 54 },
+                    { label: 'Boundaries (4s & 6s)', v1: '31', v2: '26', p1: 54 },
+                    { label: 'Dot Ball Percentage', v1: '64%', v2: '69%', p1: 48 },
+                    { label: 'Control Percentage', v1: '84%', v2: '79%', p1: 52 }
+                ],
+                h2h: {
+                    summary: 'Last 5 Test Meetings: India 3 Wins • Australia 1 Win • 1 Draw',
+                    recent: [
+                        { title: '2nd Test, Adelaide 2026', result: 'Australia won by 6 wickets' },
+                        { title: '1st Test, Perth 2026', result: 'India won by 295 runs' },
+                        { title: '4th Test, Ahmedabad 2023', result: 'Match Drawn' }
+                    ]
+                }
+            },
+            {
+                id: 'ars-liv-epl',
+                sport: 'FOOTBALL',
+                league: 'Premier League • Matchweek 16',
+                venue: 'Emirates Stadium, London',
+                date: 'TODAY',
+                status: 'LIVE',
+                statusBadge: "LIVE • 76'",
+                summaryText: "Saka 24', Ødegaard 63' — Salah 19', Díaz 55'",
+                t1: { code: 'ARS', name: 'Arsenal', score: '2', sub: 'xG: 2.31 • 14 Shots', badgeBg: 'bg-red-50 text-brand-accent border-red-200' },
+                t2: { code: 'LIV', name: 'Liverpool', score: '2', sub: 'xG: 1.94 • 11 Shots', badgeBg: 'bg-rose-50 text-rose-700 border-rose-200' },
+                winProb: { t1: 44, t2: 33 },
+                commentary: [
+                    { time: "76'", tag: 'CHANCE!', isKey: true, text: 'Bukayo Saka cuts onto his left foot inside the box and curls an effort inches past the far post!' },
+                    { time: "72'", tag: 'SUB', isKey: false, text: 'Tactical change for Arsenal: Gabriel Jesus replaces Kai Havertz to press the backline.' },
+                    { time: "69'", tag: 'SAVE', isKey: true, text: 'Alisson makes a double reflex stop from Declan Rice’s low drive!' },
+                    { time: "63'", tag: 'GOAL! 2-2', isKey: true, text: 'Martin Ødegaard finishes off a slick cutback from Martinelli to level the score!' }
+                ],
+                simulatedPlays: [
+                    { time: "82'", tag: 'GOAL! 3-2', isKey: true, text: 'GOAL ARSENAL! William Saliba towers above everyone at the back post to head home Saka’s corner!', score: '3', sub: 'xG: 2.89 • 16 Shots', summary: "Saka 24', Ødegaard 63', Saliba 82' — Salah 19', Díaz 55'", p1: 82, p2: 7 },
+                    { time: "86'", tag: 'YELLOW CARD', isKey: false, text: 'Mac Allister booked for stopping a rapid Arsenal counter-attack near halfway.', score: '3', sub: 'xG: 2.89 • 16 Shots', summary: "Saka 24', Ødegaard 63', Saliba 82' — Salah 19', Díaz 55'", p1: 87, p2: 5 }
+                ],
+                scorecardHtml: `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div class="border border-brand-border rounded-xl p-4 bg-brand-subtle/40">
+                            <div class="font-extrabold text-brand-accent uppercase mb-2.5 flex justify-between"><span>Arsenal Starting XI</span><span>4-3-3</span></div>
+                            <ul class="space-y-1.5 font-medium text-brand-ink">
+                                <li class="flex justify-between"><span>22. David Raya (GK)</span><span class="text-brand-muted">7.4</span></li>
+                                <li class="flex justify-between"><span>4. Ben White</span><span class="text-brand-muted">7.2</span></li>
+                                <li class="flex justify-between"><span>2. William Saliba</span><span class="text-brand-muted">7.8</span></li>
+                                <li class="flex justify-between"><span>6. Gabriel Magalhães</span><span class="text-brand-muted">7.5</span></li>
+                                <li class="flex justify-between"><span>41. Declan Rice</span><span class="text-brand-muted">8.1</span></li>
+                                <li class="flex justify-between font-bold text-brand-royal"><span>8. Martin Ødegaard (C) ⚽</span><span>8.6</span></li>
+                                <li class="flex justify-between font-bold text-brand-royal"><span>7. Bukayo Saka ⚽</span><span>8.8</span></li>
+                            </ul>
+                        </div>
+                        <div class="border border-brand-border rounded-xl p-4 bg-brand-subtle/40">
+                            <div class="font-extrabold text-rose-700 uppercase mb-2.5 flex justify-between"><span>Liverpool Starting XI</span><span>4-2-3-1</span></div>
+                            <ul class="space-y-1.5 font-medium text-brand-ink">
+                                <li class="flex justify-between"><span>1. Alisson Becker (GK)</span><span class="text-brand-muted">8.2</span></li>
+                                <li class="flex justify-between"><span>66. Trent Alexander-Arnold</span><span class="text-brand-muted">7.6</span></li>
+                                <li class="flex justify-between"><span>4. Virgil van Dijk (C)</span><span class="text-brand-muted">7.7</span></li>
+                                <li class="flex justify-between"><span>38. Ryan Gravenberch</span><span class="text-brand-muted">7.9</span></li>
+                                <li class="flex justify-between"><span>10. Alexis Mac Allister</span><span class="text-brand-muted">7.4</span></li>
+                                <li class="flex justify-between font-bold text-brand-royal"><span>11. Mohamed Salah ⚽</span><span>8.5</span></li>
+                                <li class="flex justify-between font-bold text-brand-royal"><span>7. Luis Díaz ⚽</span><span>8.3</span></li>
+                            </ul>
+                        </div>
+                    </div>`,
+                stats: [
+                    { label: 'Ball Possession', v1: '55%', v2: '45%', p1: 55 },
+                    { label: 'Expected Goals (xG)', v1: '2.31', v2: '1.94', p1: 54 },
+                    { label: 'Shots on Target', v1: '7', v2: '6', p1: 54 },
+                    { label: 'Pass Accuracy', v1: '91%', v2: '88%', p1: 51 }
+                ],
+                h2h: {
+                    summary: 'Last 5 League Meetings: Arsenal 2 Wins • Liverpool 1 Win • 2 Draws',
+                    recent: [
+                        { title: 'Premier League • Feb 2026', result: 'Arsenal 3 - 1 Liverpool' },
+                        { title: 'Premier League • Dec 2025', result: 'Liverpool 1 - 1 Arsenal' },
+                        { title: 'Premier League • Apr 2025', result: 'Liverpool 2 - 2 Arsenal' }
+                    ]
+                }
+            },
+            {
+                id: 'lal-bos-nba',
+                sport: 'NBA',
+                league: 'NBA Regular Season • Interconference',
+                venue: 'Crypto.com Arena, Los Angeles',
+                date: 'TODAY',
+                status: 'LIVE',
+                statusBadge: 'Q4 • 03:18',
+                summaryText: 'James 31 PTS, 9 AST • Tatum 34 PTS, 8 REB',
+                t1: { code: 'LAL', name: 'LA Lakers', score: '114', sub: 'FG 51.2% • 3P 14/33', badgeBg: 'bg-purple-50 text-purple-700 border-purple-200' },
+                t2: { code: 'BOS', name: 'Boston Celtics', score: '111', sub: 'FG 48.9% • 3P 17/42', badgeBg: 'bg-emerald-50 text-brand-emerald border-emerald-200' },
+                winProb: { t1: 62, t2: 38 },
+                commentary: [
+                    { time: '03:18 Q4', tag: '3-POINTER!', isKey: true, text: 'LeBron James pulls up from 28 feet over Jrue Holiday and drills the clutch triple!' },
+                    { time: '03:44 Q4', tag: 'BLOCK', isKey: true, text: 'Anthony Davis meets Jaylen Brown at the summit for a thunderous rejection!' },
+                    { time: '04:12 Q4', tag: '2 PTS', isKey: false, text: 'Jayson Tatum hits a smooth turnaround midrange jumper from the elbow.' }
+                ],
+                simulatedPlays: [
+                    { time: '02:10 Q4', tag: 'ALLEY-OOP!', isKey: true, text: 'Austin Reaves lobs it high off the glass and Anthony Davis throws down a one-handed slam!', score: '116', sub: 'FG 51.8% • 3P 14/33', summary: 'James 31 PTS, Davis 28 PTS • Tatum 34 PTS', p1: 74, p2: 26 }
+                ],
+                scorecardHtml: `
+                    <div class="overflow-x-auto border border-brand-border rounded-xl">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-brand-subtle text-brand-muted uppercase text-[11px]">
+                                <tr><th class="py-2 px-3">Star Performer</th><th class="py-2 px-2">Team</th><th class="py-2 px-2 text-right">MIN</th><th class="py-2 px-2 text-right">PTS</th><th class="py-2 px-2 text-right">REB</th><th class="py-2 px-3 text-right">AST</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-brand-border">
+                                <tr><td class="py-2.5 px-3 font-bold text-brand-ink">LeBron James</td><td class="py-2.5 px-2 text-purple-700 font-bold">LAL</td><td class="py-2.5 px-2 text-right">37</td><td class="py-2.5 px-2 text-right font-extrabold text-brand-royal">31</td><td class="py-2.5 px-2 text-right">7</td><td class="py-2.5 px-3 text-right">9</td></tr>
+                                <tr><td class="py-2.5 px-3 font-bold text-brand-ink">Anthony Davis</td><td class="py-2.5 px-2 text-purple-700 font-bold">LAL</td><td class="py-2.5 px-2 text-right">38</td><td class="py-2.5 px-2 text-right font-extrabold text-brand-royal">28</td><td class="py-2.5 px-2 text-right">14</td><td class="py-2.5 px-3 text-right">4</td></tr>
+                                <tr><td class="py-2.5 px-3 font-bold text-brand-ink">Jayson Tatum</td><td class="py-2.5 px-2 text-brand-emerald font-bold">BOS</td><td class="py-2.5 px-2 text-right">39</td><td class="py-2.5 px-2 text-right font-extrabold text-brand-royal">34</td><td class="py-2.5 px-2 text-right">8</td><td class="py-2.5 px-3 text-right">6</td></tr>
+                                <tr><td class="py-2.5 px-3 font-bold text-brand-ink">Jaylen Brown</td><td class="py-2.5 px-2 text-brand-emerald font-bold">BOS</td><td class="py-2.5 px-2 text-right">36</td><td class="py-2.5 px-2 text-right font-extrabold text-brand-royal">25</td><td class="py-2.5 px-2 text-right">5</td><td class="py-2.5 px-3 text-right">4</td></tr>
+                            </tbody>
+                        </table>
+                    </div>`,
+                stats: [
+                    { label: 'Field Goal %', v1: '51.2%', v2: '48.9%', p1: 51 },
+                    { label: 'Points in the Paint', v1: '56', v2: '44', p1: 56 },
+                    { label: 'Total Rebounds', v1: '45', v2: '41', p1: 52 },
+                    { label: 'Fast Break Points', v1: '19', v2: '14', p1: 58 }
+                ],
+                h2h: {
+                    summary: 'All-Time Rivalry: Celtics Lead 166 - 134 (Regular Season)',
+                    recent: [
+                        { title: 'Feb 2026 • TD Garden', result: 'Lakers 114 - 105 Celtics' },
+                        { title: 'Dec 2025 • Crypto.com Arena', result: 'Celtics 126 - 115 Lakers' }
+                    ]
+                }
+            },
+            {
+                id: 'alc-sin-atp',
+                sport: 'TENNIS',
+                league: 'ATP Tour Finals • Championship Match',
+                venue: 'Inalpi Arena, Turin',
+                date: 'TODAY',
+                status: 'LIVE',
+                statusBadge: 'SET 3 • LIVE',
+                summaryText: '3rd Set Tiebreak Battle • 18 Aces Combined',
+                t1: { code: 'ALC', name: 'C. Alcaraz', score: '6  4  6', sub: '1st Serve 71% • 32 Winners', badgeBg: 'bg-amber-50 text-amber-700 border-amber-200' },
+                t2: { code: 'SIN', name: 'J. Sinner', score: '4  6  5', sub: '1st Serve 74% • 35 Winners', badgeBg: 'bg-blue-50 text-brand-royal border-blue-200' },
+                winProb: { t1: 55, t2: 45 },
+                commentary: [
+                    { time: 'SET 3 (6-5)', tag: 'WINNER!', isKey: true, text: 'Alcaraz disguises a feather-touch drop shot off a 135 km/h baseline rally to hold serve for 6-5!' },
+                    { time: 'SET 3 (5-5)', tag: 'ACE', isKey: true, text: 'Sinner fires a 212 km/h T-serve to hold to love and level the deciding set.' }
+                ],
+                simulatedPlays: [
+                    { time: 'SET 3 (6-6)', tag: 'TIEBREAK!', isKey: true, text: 'Sinner saves a championship point with an inside-out forehand winner! Heading to a deciding tiebreak!', score: '6  4  6', sub: '1st Serve 72% • 34 Winners', summary: 'Deciding Set Tiebreak Underway', p1: 50, p2: 50 }
+                ],
+                scorecardHtml: `
+                    <div class="overflow-x-auto border border-brand-border rounded-xl">
+                        <table class="w-full text-center text-xs">
+                            <thead class="bg-brand-subtle text-brand-muted uppercase text-[11px]">
+                                <tr><th class="py-2.5 px-4 text-left">Player</th><th class="py-2.5 px-3">Set 1</th><th class="py-2.5 px-3">Set 2</th><th class="py-2.5 px-3">Set 3</th><th class="py-2.5 px-3">Aces</th><th class="py-2.5 px-3">Winners</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-brand-border font-bold">
+                                <tr><td class="py-3 px-4 text-left text-brand-ink">Carlos Alcaraz (ESP)</td><td class="py-3 px-3 text-brand-emerald">6</td><td class="py-3 px-3 text-brand-muted">4</td><td class="py-3 px-3 text-brand-royal">6</td><td class="py-3 px-3">8</td><td class="py-3 px-3">32</td></tr>
+                                <tr><td class="py-3 px-4 text-left text-brand-ink">Jannik Sinner (ITA)</td><td class="py-3 px-3 text-brand-muted">4</td><td class="py-3 px-3 text-brand-emerald">6</td><td class="py-3 px-3 text-brand-royal">5</td><td class="py-3 px-3">10</td><td class="py-3 px-3">35</td></tr>
+                            </tbody>
+                        </table>
+                    </div>`,
+                stats: [
+                    { label: '1st Serve Points Won', v1: '78%', v2: '80%', p1: 49 },
+                    { label: 'Break Points Saved', v1: '4/5', v2: '3/4', p1: 55 },
+                    { label: 'Net Points Won', v1: '18/22', v2: '14/19', p1: 56 },
+                    { label: 'Total Points Won', v1: '94', v2: '92', p1: 51 }
+                ],
+                h2h: {
+                    summary: 'Career Head-to-Head: Alcaraz 6 - 4 Sinner',
+                    recent: [
+                        { title: 'Beijing Open Final 2026', result: 'Alcaraz def. Sinner 6-7, 6-4, 7-6' },
+                        { title: 'Roland Garros SF 2026', result: 'Alcaraz def. Sinner in 5 sets' }
+                    ]
+                }
+            },
+            {
+                id: 'mi-csk-ipl',
+                sport: 'CRICKET',
+                league: 'IPL 2026 • Match 14',
+                venue: 'Wankhede Stadium, Mumbai',
+                date: 'TOMORROW',
+                status: 'UPCOMING',
+                statusBadge: 'TOMORROW • 19:30 IST',
+                summaryText: 'El Clásico of T20 Cricket • Toss at 19:00 IST',
+                t1: { code: 'MI', name: 'Mumbai Indians', score: '—', sub: '2nd in Table (4 Pts)', badgeBg: 'bg-blue-50 text-brand-royal border-blue-200' },
+                t2: { code: 'CSK', name: 'Chennai Super Kings', score: '—', sub: '1st in Table (4 Pts)', badgeBg: 'bg-amber-50 text-amber-700 border-amber-200' },
+                winProb: { t1: 52, t2: 48 },
+                commentary: [
+                    { time: 'PRE-MATCH', tag: 'PITCH REPORT', isKey: true, text: 'True bounce and fast outfield expected at Wankhede. Average 1st innings score this season: 204.' }
+                ],
+                simulatedPlays: [],
+                scorecardHtml: `<div class="p-6 text-center text-xs text-brand-muted bg-brand-subtle rounded-xl">Playing XIs will be announced after the toss at 19:00 IST tomorrow.</div>`,
+                stats: [
+                    { label: '2026 Powerplay Run Rate', v1: '10.4', v2: '9.8', p1: 52 },
+                    { label: 'Death Over Economy', v1: '8.9', v2: '8.6', p1: 48 }
+                ],
+                h2h: {
+                    summary: 'IPL Head-to-Head: Mumbai Indians 20 - 17 Chennai Super Kings',
+                    recent: [
+                        { title: 'IPL 2025 • Wankhede', result: 'CSK won by 20 runs' },
+                        { title: 'IPL 2024 • Chepauk', result: 'CSK won by 6 wickets' }
+                    ]
+                }
+            },
+            {
+                id: 'rma-bar-laliga',
+                sport: 'FOOTBALL',
+                league: 'La Liga • El Clásico',
+                venue: 'Santiago Bernabéu, Madrid',
+                date: 'YESTERDAY',
+                status: 'FINISHED',
+                statusBadge: 'FULL TIME',
+                summaryText: "Mbappé 18', 74', Bellingham 52' — Yamal 39'",
+                t1: { code: 'RMA', name: 'Real Madrid', score: '3', sub: 'Full Time • xG 2.65', badgeBg: 'bg-slate-100 text-brand-ink border-slate-300' },
+                t2: { code: 'BAR', name: 'FC Barcelona', score: '1', sub: 'Full Time • xG 1.42', badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+                winProb: { t1: 100, t2: 0 },
+                commentary: [
+                    { time: 'FT', tag: 'FULL TIME', isKey: true, text: 'Real Madrid claim all three points in a commanding El Clásico display at the Bernabéu.' },
+                    { time: "74'", tag: 'GOAL! 3-1', isKey: true, text: 'Kylian Mbappé races behind the high defensive line and slots coolly past the keeper!' }
+                ],
+                simulatedPlays: [],
+                scorecardHtml: `<div class="p-5 text-xs space-y-2 bg-brand-subtle rounded-xl"><div class="font-bold text-brand-ink">Goalscorers Summary</div><p class="text-brand-muted">Real Madrid: Kylian Mbappé (18', 74'), Jude Bellingham (52')</p><p class="text-brand-muted">FC Barcelona: Lamine Yamal (39')</p></div>`,
+                stats: [
+                    { label: 'Expected Goals (xG)', v1: '2.65', v2: '1.42', p1: 65 },
+                    { label: 'Shots on Target', v1: '8', v2: '4', p1: 67 },
+                    { label: 'Ball Possession', v1: '47%', v2: '53%', p1: 47 }
+                ],
+                h2h: {
+                    summary: 'Last 5 El Clásico Meetings: Real Madrid 4 Wins • Barcelona 1 Win',
+                    recent: [
+                        { title: 'La Liga • Dec 2026', result: 'Real Madrid 3 - 1 Barcelona' },
+                        { title: 'La Liga • Apr 2026', result: 'Real Madrid 3 - 2 Barcelona' }
+                    ]
+                }
+            },
+            {
+                id: 'gsw-den-nba',
+                sport: 'NBA',
+                league: 'NBA Western Conference',
+                venue: 'Chase Center, San Francisco',
+                date: 'YESTERDAY',
+                status: 'FINISHED',
+                statusBadge: 'FINAL',
+                summaryText: 'Curry 38 PTS (8 3PM) • Jokić 29 PTS, 16 REB, 12 AST',
+                t1: { code: 'GSW', name: 'Golden State Warriors', score: '124', sub: 'Final', badgeBg: 'bg-blue-50 text-brand-royal border-blue-200' },
+                t2: { code: 'DEN', name: 'Denver Nuggets', score: '119', sub: 'Final', badgeBg: 'bg-amber-50 text-amber-700 border-amber-200' },
+                winProb: { t1: 100, t2: 0 },
+                commentary: [
+                    { time: 'FINAL', tag: 'FINAL BUZZER', isKey: true, text: 'Stephen Curry drains back-to-back dagger threes in the final minute to seal the home win!' }
+                ],
+                simulatedPlays: [],
+                scorecardHtml: `<div class="p-5 text-xs space-y-2 bg-brand-subtle rounded-xl"><div class="font-bold text-brand-ink">Box Score Leaders</div><p class="text-brand-muted">Warriors: Stephen Curry 38 PTS, Jonathan Kuminga 22 PTS</p><p class="text-brand-muted">Nuggets: Nikola Jokić 29 PTS / 16 REB / 12 AST</p></div>`,
+                stats: [
+                    { label: '3-Pointers Made', v1: '19', v2: '13', p1: 59 },
+                    { label: 'Assists', v1: '32', v2: '29', p1: 52 }
+                ],
+                h2h: {
+                    summary: 'Last 5 Meetings: Nuggets 3 - 2 Warriors',
+                    recent: [{ title: 'Dec 2026 • Chase Center', result: 'Warriors 124 - 119 Nuggets' }]
+                }
+            }
+        ];
+
+        // --- STATE ---
+        let state = {
+            sport: 'ALL',
+            status: 'ALL',
+            date: 'TODAY',
+            search: '',
+            selectedMatchId: 'ind-aus-test',
+            activeTab: 'COMMENTARY',
+            keyEventsOnly: false
+        };
+
+        // --- FILTER HANDLERS ---
+        function setSportFilter(sport) {
+            state.sport = sport;
+            document.querySelectorAll('.sport-pill').forEach(btn => {
+                btn.className = btn.dataset.sport === sport
+                    ? 'sport-pill bg-brand-ink text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0'
+                    : 'sport-pill bg-brand-subtle hover:bg-slate-200 text-brand-muted text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer shrink-0';
+            });
+            renderScoreboard();
+        }
+
+        function setStatusFilter(status) {
+            state.status = status;
+            document.querySelectorAll('.status-pill').forEach(btn => {
+                btn.className = btn.dataset.status === status
+                    ? 'status-pill bg-blue-50 border border-blue-200 text-brand-royal text-xs font-bold px-3 py-1 rounded-lg transition cursor-pointer flex items-center gap-1.5'
+                    : 'status-pill bg-brand-surface border border-brand-border hover:bg-brand-subtle text-brand-muted text-xs font-semibold px-3 py-1 rounded-lg transition cursor-pointer flex items-center gap-1.5';
+            });
+            renderScoreboard();
+        }
+
+        function setDateFilter(date) {
+            state.date = date;
+            document.querySelectorAll('.date-pill').forEach(btn => {
+                btn.className = btn.dataset.date === date
+                    ? 'date-pill px-3 py-1 rounded-lg font-bold bg-brand-surface text-brand-royal shadow-2xs transition cursor-pointer'
+                    : 'date-pill px-3 py-1 rounded-lg font-semibold text-brand-muted hover:text-brand-ink transition cursor-pointer';
+            });
+            // Automatically show all statuses when switching to Yesterday/Tomorrow so list isn't empty
+            if (date !== 'TODAY' && state.status === 'LIVE') {
+                setStatusFilter('ALL');
+                return;
+            }
+            renderScoreboard();
+        }
+
+        function selectMatch(id) {
+            state.selectedMatchId = id;
+            renderScoreboard();
+            renderMatchCenter();
+            if (window.innerWidth < 1024) {
+                document.getElementById('match-center-wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function switchCenterTab(tab) {
+            state.activeTab = tab;
+            renderMatchCenter();
+        }
+
+        function toggleKeyEvents() {
+            state.keyEventsOnly = !state.keyEventsOnly;
+            renderMatchCenter();
+        }
+
+        // --- LIVE PLAY SIMULATION ---
+        function simulateNextPlay() {
+            const match = matchesData.find(m => m.id === state.selectedMatchId);
+            if (!match || !match.simulatedPlays || match.simulatedPlays.length === 0) return;
+
+            const nextPlay = match.simulatedPlays.shift();
+            match.commentary.unshift({
+                time: nextPlay.time,
+                tag: nextPlay.tag,
+                isKey: nextPlay.isKey,
+                text: nextPlay.text
+            });
+            match.t1.score = nextPlay.score;
+            match.t1.sub = nextPlay.sub;
+            match.summaryText = nextPlay.summary;
+            match.winProb.t1 = nextPlay.p1;
+            match.winProb.t2 = nextPlay.p2;
+
+            renderScoreboard();
+            renderMatchCenter();
+        }
+
+        // --- RENDER LEFT SCOREBOARD LIST ---
+        function renderScoreboard() {
+            const container = document.getElementById('scoreboard-list');
+            const q = state.search.toLowerCase();
+
+            const filtered = matchesData.filter(m => {
+                const okSport = state.sport === 'ALL' || m.sport === state.sport;
+                const okStatus = state.status === 'ALL' || m.status === state.status;
+                const okDate = m.date === state.date;
+                const okSearch = !q || m.t1.name.toLowerCase().includes(q) || m.t2.name.toLowerCase().includes(q) || m.league.toLowerCase().includes(q);
+                return okSport && okStatus && okDate && okSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl p-8 text-center shadow-xs space-y-2">
+                        <div class="font-display font-bold text-brand-ink">No matches found</div>
+                        <p class="text-xs text-brand-muted">Try switching the date tab or clearing your sport/status filters.</p>
+                        <button onclick="resetFilters()" class="mt-2 bg-brand-royal text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">Reset Filters</button>
+                    </div>`;
+                return;
+            }
+
+            // Group by Sport
+            const groups = {};
+            filtered.forEach(m => {
+                if (!groups[m.sport]) groups[m.sport] = [];
+                groups[m.sport].push(m);
+            });
+
+            container.innerHTML = Object.entries(groups).map(([sport, list]) => `
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between px-1">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-brand-muted">${sport}</span>
+                        <span class="text-[11px] font-semibold text-slate-400">${list.length} ${list.length === 1 ? 'Match' : 'Matches'}</span>
+                    </div>
+                    ${list.map(m => {
+                        const isSelected = m.id === state.selectedMatchId;
+                        const isLive = m.status === 'LIVE';
+                        return `
+                        <div onclick="selectMatch('${m.id}')" class="bg-brand-surface rounded-2xl p-4 border transition cursor-pointer ${isSelected ? 'border-brand-royal ring-2 ring-blue-600/15 shadow-md' : 'border-brand-border hover:border-blue-300 shadow-xs'}">
+                            <!-- Card Top Meta -->
+                            <div class="flex items-center justify-between gap-2 text-[11px] pb-2.5 mb-2.5 border-b border-brand-border">
+                                <span class="font-bold text-brand-muted truncate">${m.league}</span>
+                                <span class="shrink-0 font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${isLive ? 'bg-red-50 text-brand-accent border border-red-200' : 'bg-brand-subtle text-brand-muted'}">
+                                    ${isLive ? '<span class="w-1.5 h-1.5 rounded-full bg-brand-accent animate-ping"></span>' : ''}
+                                    ${m.statusBadge}
+                                </span>
+                            </div>
+
+                            <!-- Teams & Scores -->
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-8 h-8 rounded-lg border flex items-center justify-center font-display font-bold text-xs ${m.t1.badgeBg}">${m.t1.code}</span>
+                                        <div>
+                                            <div class="font-bold text-sm text-brand-ink">${m.t1.name}</div>
+                                            <div class="text-[11px] text-brand-muted">${m.t1.sub}</div>
+                                        </div>
+                                    </div>
+                                    <div class="font-display font-bold text-lg text-brand-ink">${m.t1.score}</div>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-8 h-8 rounded-lg border flex items-center justify-center font-display font-bold text-xs ${m.t2.badgeBg}">${m.t2.code}</span>
+                                        <div>
+                                            <div class="font-bold text-sm text-brand-ink">${m.t2.name}</div>
+                                            <div class="text-[11px] text-brand-muted">${m.t2.sub}</div>
+                                        </div>
+                                    </div>
+                                    <div class="font-display font-bold text-lg text-slate-700">${m.t2.score}</div>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Summary Strip -->
+                            <div class="mt-3 pt-2.5 border-t border-brand-border flex items-center justify-between text-[11px]">
+                                <span class="font-semibold ${isLive ? 'text-brand-emerald' : 'text-brand-muted'} truncate">${m.summaryText}</span>
+                                <span class="text-brand-royal font-bold shrink-0 ml-2 flex items-center gap-0.5">Match Center <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- RENDER RIGHT INTERACTIVE MATCH CENTER ---
+        function renderMatchCenter() {
+            const panel = document.getElementById('match-center-panel');
+            const m = matchesData.find(item => item.id === state.selectedMatchId) || matchesData[0];
+            const isLive = m.status === 'LIVE';
+            const canSimulate = isLive && m.simulatedPlays && m.simulatedPlays.length > 0;
+
+            // Filter commentary if Key Events toggle is on
+            const commList = state.keyEventsOnly ? m.commentary.filter(c => c.isKey) : m.commentary;
+
+            let tabBodyHtml = '';
+            if (state.activeTab === 'COMMENTARY') {
+                tabBodyHtml = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between pb-2">
+                            <span class="text-xs font-bold text-brand-muted">Real-Time Play-by-Play Feed</span>
+                            <button onclick="toggleKeyEvents()" class="text-xs font-bold px-3 py-1 rounded-full border transition cursor-pointer ${state.keyEventsOnly ? 'bg-brand-royal text-white border-brand-royal' : 'bg-brand-subtle text-brand-muted border-brand-border hover:text-brand-ink'}">
+                                ${state.keyEventsOnly ? '✓ Key Events Only' : 'Show Key Events Only'}
+                            </button>
+                        </div>
+                        <div class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                            ${commList.map(c => `
+                                <div class="p-3.5 rounded-xl border ${c.isKey ? 'bg-blue-50/40 border-blue-200' : 'bg-brand-subtle/60 border-brand-border'} flex items-start gap-3">
+                                    <div class="shrink-0 text-center min-w-[54px]">
+                                        <div class="font-display font-bold text-xs text-brand-ink">${c.time}</div>
+                                        <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold ${c.isKey ? 'bg-brand-accent text-white' : 'bg-slate-200 text-slate-700'}">${c.tag}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-700 leading-relaxed font-medium">${c.text}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            } else if (state.activeTab === 'SCORECARD') {
+                tabBodyHtml = m.scorecardHtml;
+            } else if (state.activeTab === 'STATS') {
+                tabBodyHtml = `
+                    <div class="space-y-4">
+                        <div class="flex justify-between text-xs font-extrabold text-brand-ink pb-1 border-b border-brand-border">
+                            <span>${m.t1.name}</span>
+                            <span class="text-brand-muted uppercase">Team Telemetry</span>
+                            <span>${m.t2.name}</span>
+                        </div>
+                        ${m.stats.map(s => `
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-brand-royal">${s.v1}</span>
+                                    <span class="text-brand-muted font-semibold">${s.label}</span>
+                                    <span class="text-brand-ink">${s.v2}</span>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden flex">
+                                    <div class="bg-brand-royal h-full transition-all duration-500" style="width: ${s.p1}%"></div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>`;
+            } else if (state.activeTab === 'H2H') {
+                tabBodyHtml = `
+                    <div class="space-y-4">
+                        <div class="p-3.5 rounded-xl bg-brand-subtle border border-brand-border text-xs font-bold text-brand-ink text-center">
+                            ${m.h2h.summary}
+                        </div>
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-extrabold uppercase text-brand-muted">Recent Encounters</div>
+                            ${m.h2h.recent.map(r => `
+                                <div class="p-3 rounded-xl bg-brand-surface border border-brand-border flex items-center justify-between text-xs">
+                                    <span class="font-semibold text-brand-muted">${r.title}</span>
+                                    <span class="font-bold text-brand-ink">${r.result}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            panel.innerHTML = `
+                <!-- Header Banner -->
+                <div class="p-5 sm:p-6 bg-gradient-to-b from-brand-subtle/80 to-brand-surface border-b border-brand-border">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-brand-royal">${m.league}</div>
+                            <div class="text-[11px] text-brand-muted flex items-center gap-1 mt-0.5"><i data-lucide="map-pin" class="w-3 h-3"></i> ${m.venue}</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold flex items-center gap-1.5 ${isLive ? 'bg-red-50 border border-red-200 text-brand-accent' : 'bg-brand-subtle border border-brand-border text-brand-muted'}">
+                                ${isLive ? '<span class="w-2 h-2 rounded-full bg-brand-accent animate-pulse"></span>' : ''}
+                                ${m.statusBadge}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Main Score Comparison -->
+                    <div class="grid grid-cols-1 sm:grid-cols-11 gap-4 items-center py-2">
+                        <div class="sm:col-span-4 flex sm:flex-col items-center sm:items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-11 h-11 rounded-xl border flex items-center justify-center font-display font-bold text-base ${m.t1.badgeBg}">${m.t1.code}</span>
+                                <div>
+                                    <div class="font-bold text-base text-brand-ink">${m.t1.name}</div>
+                                    <div class="text-[11px] text-brand-muted">${m.t1.sub}</div>
+                                </div>
+                            </div>
+                            <div class="font-display font-bold text-3xl text-brand-ink sm:mt-1">${m.t1.score}</div>
+                        </div>
+
+                        <!-- Win Probability Box -->
+                        <div class="sm:col-span-3 bg-brand-subtle border border-brand-border rounded-xl p-3 text-center">
+                            <div class="text-[10px] font-extrabold uppercase text-brand-muted mb-1">Win Probability</div>
+                            <div class="flex justify-between text-xs font-extrabold mb-1">
+                                <span class="text-brand-emerald">${m.t1.code} ${m.winProb.t1}%</span>
+                                <span class="text-amber-600">${m.t2.code} ${m.winProb.t2}%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-amber-200 overflow-hidden">
+                                <div class="bg-brand-emerald h-full transition-all duration-700" style="width: ${m.winProb.t1}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="sm:col-span-4 flex sm:flex-col items-center sm:items-end justify-between gap-2">
+                            <div class="flex items-center gap-2.5 sm:flex-row-reverse">
+                                <span class="w-11 h-11 rounded-xl border flex items-center justify-center font-display font-bold text-base ${m.t2.badgeBg}">${m.t2.code}</span>
+                                <div class="sm:text-right">
+                                    <div class="font-bold text-base text-brand-ink">${m.t2.name}</div>
+                                    <div class="text-[11px] text-brand-muted">${m.t2.sub}</div>
+                                </div>
+                            </div>
+                            <div class="font-display font-bold text-3xl text-slate-700 sm:mt-1">${m.t2.score}</div>
+                        </div>
+                    </div>
+
+                    <!-- Match Status & Live Simulation Action -->
+                    <div class="mt-4 pt-3.5 border-t border-brand-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="text-xs font-bold text-brand-emerald">${m.summaryText}</div>
+                        ${canSimulate ? `
+                            <button onclick="simulateNextPlay()" class="bg-brand-royal hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition shadow-xs self-start sm:self-auto cursor-pointer">
+                                <i data-lucide="zap" class="w-3.5 h-3.5"></i> Simulate Next Play
+                            </button>` : ''}
+                    </div>
+                </div>
+
+                <!-- 4 Interactive Match Center Tabs -->
+                <div class="px-5 pt-3 border-b border-brand-border bg-brand-surface flex items-center gap-2 overflow-x-auto">
+                    <button onclick="switchCenterTab('COMMENTARY')" class="pb-3 px-2 text-xs font-bold border-b-2 transition cursor-pointer whitespace-nowrap ${state.activeTab === 'COMMENTARY' ? 'border-brand-royal text-brand-royal' : 'border-transparent text-brand-muted hover:text-brand-ink'}">Live Commentary</button>
+                    <button onclick="switchCenterTab('SCORECARD')" class="pb-3 px-2 text-xs font-bold border-b-2 transition cursor-pointer whitespace-nowrap ${state.activeTab === 'SCORECARD' ? 'border-brand-royal text-brand-royal' : 'border-transparent text-brand-muted hover:text-brand-ink'}">Scorecard / Lineups</button>
+                    <button onclick="switchCenterTab('STATS')" class="pb-3 px-2 text-xs font-bold border-b-2 transition cursor-pointer whitespace-nowrap ${state.activeTab === 'STATS' ? 'border-brand-royal text-brand-royal' : 'border-transparent text-brand-muted hover:text-brand-ink'}">Match Stats</button>
+                    <button onclick="switchCenterTab('H2H')" class="pb-3 px-2 text-xs font-bold border-b-2 transition cursor-pointer whitespace-nowrap ${state.activeTab === 'H2H' ? 'border-brand-royal text-brand-royal' : 'border-transparent text-brand-muted hover:text-brand-ink'}">Head-to-Head</button>
+                </div>
+
+                <!-- Active Tab Content -->
+                <div class="p-5 sm:p-6">
+                    ${tabBodyHtml}
+                </div>
+            `;
+
+            lucide.createIcons();
+        }
+
+        function resetFilters() {
+            state.sport = 'ALL';
+            state.status = 'ALL';
+            state.date = 'TODAY';
+            state.search = '';
+            document.getElementById('match-search').value = '';
+            setSportFilter('ALL');
+            setStatusFilter('ALL');
+            setDateFilter('TODAY');
+        }
+
+        // --- MODALS ---
+        function openLiveStreamModal() {
+            const m = matchesData.find(item => item.id === state.selectedMatchId) || matchesData[0];
+            document.getElementById('media-stream-heading').textContent = `Live Feed: ${m.t1.name} vs ${m.t2.name}`;
+            document.getElementById('media-modal').classList.remove('hidden');
+        }
+        function closeMediaModal() { document.getElementById('media-modal').classList.add('hidden'); }
+        function openAuthModal(mode) {
+            document.getElementById('auth-modal-title').textContent = mode === 'Sign In' ? 'Sign In to ApexSports' : 'Join ApexSports+ Free';
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+        function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+        function handleAuthSubmit(e) { e.preventDefault(); closeAuthModal(); }
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderScoreboard();
+            renderMatchCenter();
+
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('mobile-nav').classList.toggle('hidden');
+            });
+
+            document.getElementById('match-search').addEventListener('input', (e) => {
+                state.search = e.target.value;
+                renderScoreboard();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') { closeMediaModal(); closeAuthModal(); }
+            });
+            document.getElementById('media-modal').addEventListener('click', (e) => { if (e.target.id === 'media-modal') closeMediaModal(); });
+            document.getElementById('auth-modal').addEventListener('click', (e) => { if (e.target.id === 'auth-modal') closeAuthModal(); });
+        });
+    </script>
+</body>
+</html>

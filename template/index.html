@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APEX SPORTS | Live Scores, Breaking News & Deep Analytics</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk for crisp athletic editorial typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            canvas: '#F8FAFC',   // Crisp off-white background
+                            surface: '#FFFFFF',  // Pure white elevated cards
+                            subtle: '#F1F5F9',   // Soft cool-slate tint
+                            border: '#E2E8F0',   // Clean hairline borders
+                            ink: '#0F172A',      // Deep slate primary text
+                            muted: '#475569',    // Secondary editorial text
+                            royal: '#1D4ED8',    // Primary brand highlight
+                            accent: '#DC2626',   // Live / breaking crimson
+                            emerald: '#059669',  // Win probability / positive stats
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-brand-canvas text-brand-ink font-sans antialiased selection:bg-brand-royal selection:text-white">
+
+    <!-- ==================== 1. LIVE MATCH TICKER BAR ==================== -->
+    <div class="bg-brand-surface border-b border-brand-border sticky top-0 z-40 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 py-2 flex flex-col lg:flex-row lg:items-center gap-3">
+            <!-- Sport Filter Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 shrink-0">
+                <span class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-brand-accent bg-red-50 border border-red-200 px-2.5 py-1 rounded-full mr-1">
+                    <span class="w-2 h-2 rounded-full bg-brand-accent animate-ping"></span>
+                    LIVE SCORES
+                </span>
+                <button onclick="filterTicker('ALL')" data-ticker-filter="ALL" class="ticker-pill active bg-brand-ink text-white text-xs font-semibold px-3 py-1 rounded-full transition cursor-pointer">All</button>
+                <button onclick="filterTicker('CRICKET')" data-ticker-filter="CRICKET" class="ticker-pill bg-brand-subtle hover:bg-slate-200 text-brand-muted text-xs font-semibold px-3 py-1 rounded-full transition cursor-pointer">Cricket</button>
+                <button onclick="filterTicker('FOOTBALL')" data-ticker-filter="FOOTBALL" class="ticker-pill bg-brand-subtle hover:bg-slate-200 text-brand-muted text-xs font-semibold px-3 py-1 rounded-full transition cursor-pointer">Football</button>
+                <button onclick="filterTicker('BASKETBALL')" data-ticker-filter="BASKETBALL" class="ticker-pill bg-brand-subtle hover:bg-slate-200 text-brand-muted text-xs font-semibold px-3 py-1 rounded-full transition cursor-pointer">NBA</button>
+                <button onclick="filterTicker('TENNIS')" data-ticker-filter="TENNIS" class="ticker-pill bg-brand-subtle hover:bg-slate-200 text-brand-muted text-xs font-semibold px-3 py-1 rounded-full transition cursor-pointer">Tennis</button>
+            </div>
+
+            <!-- Horizontal Score Cards Container -->
+            <div id="ticker-container" class="flex items-center gap-2.5 overflow-x-auto pb-1 lg:pb-0 flex-1">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. EDITORIAL NAVIGATION BAR ==================== -->
+    <header class="bg-brand-surface/95 backdrop-blur-md border-b border-brand-border sticky top-[84px] lg:top-[53px] z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo & Primary Links -->
+            <div class="flex items-center gap-8">
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-royal to-blue-800 flex items-center justify-center shadow-md shadow-blue-600/20 group-hover:scale-105 transition">
+                        <i data-lucide="zap" class="w-5 h-5 text-white fill-white"></i>
+                    </div>
+                    <div class="font-display font-bold text-xl tracking-tight text-brand-ink">
+                        APEX<span class="text-brand-royal">SPORTS</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-1">
+                    <a href="#news-section" onclick="filterNews('ALL')" class="px-3 py-2 rounded-lg text-sm font-bold text-brand-royal bg-blue-50">Home</a>
+                    <a href="#news-section" onclick="filterNews('CRICKET')" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-muted hover:text-brand-ink hover:bg-brand-subtle transition">Cricket</a>
+                    <a href="#news-section" onclick="filterNews('FOOTBALL')" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-muted hover:text-brand-ink hover:bg-brand-subtle transition">Football</a>
+                    <a href="#news-section" onclick="filterNews('NBA')" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-muted hover:text-brand-ink hover:bg-brand-subtle transition">NBA</a>
+                    <a href="#news-section" onclick="filterNews('MOTORSPORT')" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-muted hover:text-brand-ink hover:bg-brand-subtle transition">F1</a>
+                    <a href="#videos-section" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-muted hover:text-brand-ink hover:bg-brand-subtle transition">Tennis</a>
+                </nav>
+            </div>
+
+            <!-- Right Controls: Search, Live TV Badge, Auth Links, Mobile Menu -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <!-- Search Input -->
+                <div class="relative hidden sm:block">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input id="global-search" type="text" placeholder="Search teams, players..." 
+                        class="bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-full pl-9 pr-4 py-1.5 text-xs text-brand-ink placeholder:text-slate-400 w-40 lg:w-56 transition">
+                </div>
+
+                <!-- Live TV / Watch Badge -->
+                <button onclick="openLiveStreamModal()" class="flex items-center gap-1.5 bg-brand-accent hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-sm shadow-red-600/20 transition cursor-pointer">
+                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                    <span>LIVE TV</span>
+                    <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+                </button>
+
+                <!-- Sign In / Join Links -->
+                <div class="hidden xl:flex items-center gap-2 pl-2 border-l border-brand-border text-xs">
+                    <button onclick="openAuthModal('Sign In')" class="font-semibold text-brand-muted hover:text-brand-ink px-2.5 py-1.5 rounded-lg hover:bg-brand-subtle transition cursor-pointer">Sign In</button>
+                    <button onclick="openAuthModal('Join Apex+')" class="font-bold bg-brand-royal hover:bg-blue-800 text-white px-3.5 py-1.5 rounded-full transition shadow-xs cursor-pointer">Join</button>
+                </div>
+
+                <!-- Mobile Hamburger -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg bg-brand-subtle border border-brand-border text-brand-ink hover:bg-slate-200">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Nav -->
+        <div id="mobile-nav" class="hidden md:hidden bg-brand-surface border-t border-brand-border px-4 py-3 space-y-2.5 shadow-lg">
+            <input id="mobile-search" type="text" placeholder="Search stories, teams..." class="w-full bg-brand-subtle border border-brand-border rounded-lg px-3 py-2 text-sm text-brand-ink">
+            <div class="grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+                <a href="#news-section" onclick="filterNews('CRICKET')" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Cricket</a>
+                <a href="#news-section" onclick="filterNews('FOOTBALL')" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Football</a>
+                <a href="#news-section" onclick="filterNews('NBA')" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">NBA</a>
+                <a href="#news-section" onclick="filterNews('MOTORSPORT')" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Formula 1</a>
+                <a href="#videos-section" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Tennis</a>
+                <a href="#standings-section" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Standings</a>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button onclick="openAuthModal('Sign In')" class="flex-1 py-2 rounded-lg border border-brand-border text-xs font-bold text-brand-ink">Sign In</button>
+                <button onclick="openAuthModal('Join Apex+')" class="flex-1 py-2 rounded-lg bg-brand-royal text-white text-xs font-bold">Join Apex+</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTAINER ==================== -->
+    <main class="max-w-7xl mx-auto px-4 py-6 space-y-10">
+
+        <!-- ==================== 3. HERO SECTION ==================== -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left 8 Cols: Main Breaking Headline Banner + Live Match Center -->
+            <div class="lg:col-span-8 space-y-6">
+                
+                <!-- Main Breaking Visual Banner -->
+                <article onclick="openArticleModal(0)" class="relative rounded-2xl overflow-hidden border border-brand-border bg-brand-surface group cursor-pointer shadow-md hover:shadow-xl transition">
+                    <div class="aspect-[16/9] sm:aspect-[21/10] w-full overflow-hidden bg-slate-900">
+                        <img src="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1400&q=80" 
+                             onerror="this.src='https://placehold.co/1200x600/1E293B/FFFFFF?text=CHAMPIONS+FINAL+SHOWDOWN'"
+                             alt="Stadium Floodlights" 
+                             class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-700 ease-out opacity-90">
+                    </div>
+                    <!-- High-contrast bottom editorial gradient scrim for sharp legibility -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/75 to-transparent"></div>
+                    
+                    <div class="absolute inset-0 p-5 sm:p-8 flex flex-col justify-end">
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="bg-brand-accent text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded shadow-sm">Breaking Exclusive</span>
+                            <span class="bg-white/90 text-brand-ink text-xs font-bold px-2.5 py-1 rounded">Champions League • Tactical Deep Dive</span>
+                        </div>
+                        <h1 class="font-display text-2xl sm:text-4xl font-bold text-white leading-tight mb-2 group-hover:text-blue-300 transition">
+                            Midnight Miracle at the Bernabéu: How a 94th-Minute Tactical Switch Shattered European Football History
+                        </h1>
+                        <p class="text-slate-200 text-sm sm:text-base line-clamp-2 max-w-3xl mb-4">
+                            An inside look at the touchline data tablets, inverted full-back rotations, and nerves of steel that delivered one of the greatest knockout comebacks of the modern era.
+                        </p>
+                        <div class="flex items-center gap-4 text-xs text-slate-300">
+                            <span class="font-semibold text-white">By Marcus Vance, Chief Football Correspondent</span>
+                            <span>•</span>
+                            <span>14 mins ago</span>
+                            <span class="ml-auto inline-flex items-center gap-1 bg-white text-brand-ink px-3 py-1 rounded-full font-bold shadow-sm">Read Story <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-brand-royal"></i></span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Live Match Center Widget (Crisp White Elevated Card) -->
+                <div class="rounded-2xl bg-brand-surface border border-brand-border p-5 sm:p-6 shadow-md">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-brand-border">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-0.5 rounded-full bg-red-50 border border-red-200 text-brand-accent text-xs font-extrabold flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-brand-accent animate-pulse"></span>
+                                LIVE MATCH CENTER
+                            </span>
+                            <span id="mc-tournament" class="text-xs font-bold text-brand-muted uppercase tracking-wider">ICC T20 Champions Series • Super 8</span>
+                        </div>
+                        <!-- Switch Featured Live Match -->
+                        <div class="flex items-center bg-brand-subtle p-1 rounded-lg border border-brand-border text-xs">
+                            <button onclick="switchMatchCenter('cricket')" id="mc-btn-cricket" class="px-3 py-1 rounded-md font-bold bg-brand-surface text-brand-royal shadow-xs transition cursor-pointer">IND vs AUS</button>
+                            <button onclick="switchMatchCenter('football')" id="mc-btn-football" class="px-3 py-1 rounded-md font-semibold text-brand-muted hover:text-brand-ink transition cursor-pointer">ARS vs MCI</button>
+                        </div>
+                    </div>
+
+                    <!-- Scoreboard Row -->
+                    <div id="match-center-body" class="py-5 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                        <!-- Team A -->
+                        <div class="md:col-span-4 flex items-center justify-between md:justify-start gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center font-display font-bold text-brand-royal text-lg" id="mc-team1-code">IND</div>
+                            <div>
+                                <div class="font-bold text-brand-ink text-lg" id="mc-team1-name">India</div>
+                                <div class="text-xs text-brand-muted" id="mc-team1-sub">1st Innings • Target 195</div>
+                            </div>
+                            <div class="md:ml-auto text-right">
+                                <div class="font-display font-bold text-2xl text-brand-ink" id="mc-team1-score">178/4</div>
+                                <div class="text-xs text-brand-emerald font-bold" id="mc-team1-overs">18.2 Overs (CRR 9.71)</div>
+                            </div>
+                        </div>
+
+                        <!-- Center Status & Win Probability -->
+                        <div class="md:col-span-4 bg-brand-subtle rounded-xl p-3.5 border border-brand-border">
+                            <div class="text-center text-xs font-bold text-brand-ink mb-2" id="mc-status-text">India need 17 runs in 10 balls</div>
+                            <!-- Win Probability Bar -->
+                            <div class="flex justify-between text-[11px] font-bold mb-1">
+                                <span class="text-brand-emerald" id="mc-prob1-label">IND 68%</span>
+                                <span class="text-brand-muted">WIN PROBABILITY</span>
+                                <span class="text-amber-600" id="mc-prob2-label">AUS 32%</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-amber-200 overflow-hidden flex">
+                                <div id="mc-prob-bar" class="bg-brand-emerald h-full transition-all duration-700" style="width: 68%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Team B -->
+                        <div class="md:col-span-4 flex items-center justify-between md:justify-end gap-4">
+                            <div class="text-left md:text-right order-2 md:order-1">
+                                <div class="font-display font-bold text-2xl text-slate-700" id="mc-team2-score">194/6</div>
+                                <div class="text-xs text-brand-muted" id="mc-team2-overs">20.0 Overs</div>
+                            </div>
+                            <div class="order-3 md:order-2 text-right">
+                                <div class="font-bold text-brand-ink text-lg" id="mc-team2-name">Australia</div>
+                                <div class="text-xs text-brand-muted" id="mc-team2-sub">Completed</div>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center font-display font-bold text-amber-700 text-lg order-1 md:order-3" id="mc-team2-code">AUS</div>
+                        </div>
+                    </div>
+
+                    <!-- Live Key Stats & Commentary Ticker -->
+                    <div class="pt-4 border-t border-brand-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                        <div class="flex items-center gap-2 text-brand-ink">
+                            <span class="px-2 py-0.5 rounded bg-brand-accent text-white font-bold shrink-0" id="mc-ball-badge">18.2 • SIX!</span>
+                            <p id="mc-commentary" class="text-brand-muted font-medium truncate">Starc misses the yorker, Suryakumar flicks it effortlessly over deep square leg for 88m!</p>
+                        </div>
+                        <button onclick="simulateLiveBall()" class="shrink-0 bg-brand-royal hover:bg-blue-800 text-white px-3.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition shadow-xs self-start sm:self-auto cursor-pointer">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            Simulate Next Play
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 4 Cols: Top Trending Stories Sidebar & Fan Poll -->
+            <aside class="lg:col-span-4 bg-brand-surface border border-brand-border rounded-2xl p-5 flex flex-col justify-between shadow-md">
+                <div>
+                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-brand-border">
+                        <h2 class="font-display font-bold text-lg text-brand-ink flex items-center gap-2">
+                            <i data-lucide="flame" class="w-5 h-5 text-brand-accent"></i>
+                            Top Trending Stories
+                        </h2>
+                        <span class="text-[11px] font-bold text-brand-muted uppercase">Updated Live</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Trending Item 1 -->
+                        <article onclick="openArticleModal(1)" class="group cursor-pointer flex gap-3.5 items-start pb-4 border-b border-brand-border">
+                            <span class="font-display font-bold text-2xl text-slate-300 group-hover:text-brand-royal transition">01</span>
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase text-brand-royal">Formula 1</span>
+                                <h3 class="font-bold text-sm text-brand-ink group-hover:text-brand-royal transition leading-snug mt-0.5">
+                                    Ferrari’s New Floor Upgrade Delivers 0.35s Gain in Silverstone Wind Tunnel Telemetry
+                                </h3>
+                                <span class="text-[11px] text-brand-muted mt-1 block">32 mins ago • 4 min read</span>
+                            </div>
+                        </article>
+
+                        <!-- Trending Item 2 -->
+                        <article onclick="openArticleModal(2)" class="group cursor-pointer flex gap-3.5 items-start pb-4 border-b border-brand-border">
+                            <span class="font-display font-bold text-2xl text-slate-300 group-hover:text-brand-royal transition">02</span>
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase text-brand-emerald">Cricket</span>
+                                <h3 class="font-bold text-sm text-brand-ink group-hover:text-brand-royal transition leading-snug mt-0.5">
+                                    Bumrah’s Death-Over Mastery: Why Batters Have a 41% False-Shot Rate Against His Reverse Dip
+                                </h3>
+                                <span class="text-[11px] text-brand-muted mt-1 block">1 hr ago • Analytics</span>
+                            </div>
+                        </article>
+
+                        <!-- Trending Item 3 -->
+                        <article onclick="openArticleModal(3)" class="group cursor-pointer flex gap-3.5 items-start pb-4 border-b border-brand-border">
+                            <span class="font-display font-bold text-2xl text-slate-300 group-hover:text-brand-royal transition">03</span>
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase text-amber-600">NBA</span>
+                                <h3 class="font-bold text-sm text-brand-ink group-hover:text-brand-royal transition leading-snug mt-0.5">
+                                    Wembanyama Records Historic 5x5 Triple-Double as Spurs Stun Western Conference Leaders
+                                </h3>
+                                <span class="text-[11px] text-brand-muted mt-1 block">2 hrs ago • Box Score</span>
+                            </div>
+                        </article>
+
+                        <!-- Trending Item 4 -->
+                        <article onclick="openArticleModal(4)" class="group cursor-pointer flex gap-3.5 items-start pb-4 border-b border-brand-border">
+                            <span class="font-display font-bold text-2xl text-slate-300 group-hover:text-brand-royal transition">04</span>
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase text-brand-accent">Tennis</span>
+                                <h3 class="font-bold text-sm text-brand-ink group-hover:text-brand-royal transition leading-snug mt-0.5">
+                                    Alcaraz & Sinner Rivalry Enters Defining Hard-Court Chapter Ahead of Year-End Finals
+                                </h3>
+                                <span class="text-[11px] text-brand-muted mt-1 block">3 hrs ago • Feature</span>
+                            </div>
+                        </article>
+
+                        <!-- Trending Item 5 -->
+                        <article onclick="openArticleModal(5)" class="group cursor-pointer flex gap-3.5 items-start">
+                            <span class="font-display font-bold text-2xl text-slate-300 group-hover:text-brand-royal transition">05</span>
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase text-indigo-600">Transfer Market</span>
+                                <h3 class="font-bold text-sm text-brand-ink group-hover:text-brand-royal transition leading-snug mt-0.5">
+                                    January Window Intel: Three Premier League Clubs Trigger Release Clauses Early
+                                </h3>
+                                <span class="text-[11px] text-brand-muted mt-1 block">4 hrs ago • Insider</span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- Quick Poll Widget -->
+                <div class="mt-6 pt-4 border-t border-brand-border bg-brand-subtle rounded-xl p-3.5">
+                    <div class="text-[11px] font-extrabold uppercase text-brand-royal mb-1">Fan Pulse Poll</div>
+                    <p class="text-xs font-bold text-brand-ink mb-2.5">Who wins the European Golden Boot this season?</p>
+                    <div id="poll-options" class="space-y-1.5 text-xs">
+                        <button onclick="votePoll(0)" class="w-full text-left px-3 py-1.5 rounded-lg bg-brand-surface hover:bg-blue-50 border border-brand-border flex justify-between font-medium text-brand-ink transition cursor-pointer">
+                            <span>Erling Haaland</span><span class="text-brand-muted font-semibold">44%</span>
+                        </button>
+                        <button onclick="votePoll(1)" class="w-full text-left px-3 py-1.5 rounded-lg bg-brand-surface hover:bg-blue-50 border border-brand-border flex justify-between font-medium text-brand-ink transition cursor-pointer">
+                            <span>Kylian Mbappé</span><span class="text-brand-muted font-semibold">38%</span>
+                        </button>
+                        <button onclick="votePoll(2)" class="w-full text-left px-3 py-1.5 rounded-lg bg-brand-surface hover:bg-blue-50 border border-brand-border flex justify-between font-medium text-brand-ink transition cursor-pointer">
+                            <span>Harry Kane</span><span class="text-brand-muted font-semibold">18%</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <!-- ==================== 4 & 5. NEWS GRID + STANDINGS WIDGET ==================== -->
+        <section id="news-section" class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-2">
+            
+            <!-- Left 8 Cols: Interactive Latest News & Analysis Grid -->
+            <div class="lg:col-span-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-border pb-4">
+                    <div>
+                        <h2 class="font-display text-2xl font-bold text-brand-ink">Latest News & Analysis</h2>
+                        <p class="text-xs text-brand-muted mt-0.5">Click any story to open the full editorial reader</p>
+                    </div>
+                    <!-- Category Filter Tabs -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                        <button onclick="filterNews('ALL')" data-news-cat="ALL" class="news-tab bg-brand-royal text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition shadow-xs cursor-pointer">All</button>
+                        <button onclick="filterNews('CRICKET')" data-news-cat="CRICKET" class="news-tab bg-brand-surface border border-brand-border hover:bg-brand-subtle text-brand-muted text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer">Cricket</button>
+                        <button onclick="filterNews('FOOTBALL')" data-news-cat="FOOTBALL" class="news-tab bg-brand-surface border border-brand-border hover:bg-brand-subtle text-brand-muted text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer">Football</button>
+                        <button onclick="filterNews('MOTORSPORT')" data-news-cat="MOTORSPORT" class="news-tab bg-brand-surface border border-brand-border hover:bg-brand-subtle text-brand-muted text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer">Motorsport</button>
+                        <button onclick="filterNews('NBA')" data-news-cat="NBA" class="news-tab bg-brand-surface border border-brand-border hover:bg-brand-subtle text-brand-muted text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer">NBA</button>
+                    </div>
+                </div>
+
+                <!-- Dynamic News Cards Grid -->
+                <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- Right 4 Cols: League Standings & Upcoming Fixtures Tabbed Widget -->
+            <div id="standings-section" class="lg:col-span-4 space-y-6">
+                <div class="bg-brand-surface border border-brand-border rounded-2xl overflow-hidden shadow-md sticky top-36">
+                    <div class="p-5 border-b border-brand-border bg-brand-subtle/60">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="font-display font-bold text-lg text-brand-ink flex items-center gap-2">
+                                <i data-lucide="trophy" class="w-5 h-5 text-amber-500"></i>
+                                Standings & Fixtures
+                            </h2>
+                            <span class="text-[11px] text-brand-muted font-bold">2026 Season</span>
+                        </div>
+                        <!-- League Switcher Pills -->
+                        <div class="grid grid-cols-3 gap-1.5 bg-brand-subtle p-1 rounded-xl border border-brand-border">
+                            <button onclick="switchLeague('EPL')" id="league-btn-EPL" class="league-tab py-1.5 rounded-lg text-xs font-bold bg-brand-surface text-brand-royal shadow-xs transition cursor-pointer">Premier League</button>
+                            <button onclick="switchLeague('IPL')" id="league-btn-IPL" class="league-tab py-1.5 rounded-lg text-xs font-semibold text-brand-muted hover:text-brand-ink transition cursor-pointer">IPL / T20</button>
+                            <button onclick="switchLeague('NBA')" id="league-btn-NBA" class="league-tab py-1.5 rounded-lg text-xs font-semibold text-brand-muted hover:text-brand-ink transition cursor-pointer">NBA West</button>
+                        </div>
+                    </div>
+
+                    <!-- Standings Table -->
+                    <div class="p-4">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="text-[11px] uppercase text-brand-muted border-b border-brand-border">
+                                        <th class="pb-2 font-bold">#</th>
+                                        <th class="pb-2 font-bold">Team</th>
+                                        <th class="pb-2 font-bold text-center">P</th>
+                                        <th class="pb-2 font-bold text-center" id="col-diff-label">GD</th>
+                                        <th class="pb-2 font-bold text-right">PTS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="standings-tbody" class="text-xs divide-y divide-brand-border">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Fixtures Sub-section -->
+                    <div class="p-4 bg-brand-subtle border-t border-brand-border">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-brand-muted mb-3 flex items-center justify-between">
+                            <span>Upcoming Fixtures</span>
+                            <span class="text-brand-royal">Local Time (IST)</span>
+                        </div>
+                        <div id="fixtures-list" class="space-y-2.5">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 6. VIDEO HIGHLIGHTS & PODCASTS SHOWCASE ==================== -->
+        <section id="videos-section" class="pt-4">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-brand-royal">Apex Studios</span>
+                    <h2 class="font-display text-2xl font-bold text-brand-ink">Video Highlights & Podcasts</h2>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="scrollVideos(-340)" class="p-2 rounded-full bg-brand-surface border border-brand-border hover:bg-brand-subtle text-brand-ink shadow-xs transition cursor-pointer">
+                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="scrollVideos(340)" class="p-2 rounded-full bg-brand-surface border border-brand-border hover:bg-brand-subtle text-brand-ink shadow-xs transition cursor-pointer">
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Horizontal Scroll Showcase -->
+            <div id="video-carousel" class="flex gap-5 overflow-x-auto pb-4 scroll-smooth">
+                <!-- Video Card 1 -->
+                <div onclick="openVideoPlayer('Extended Highlights: India vs Australia Super 8 Thriller', '12:45 • Cricket')" class="min-w-[290px] sm:min-w-[330px] bg-brand-surface border border-brand-border rounded-2xl overflow-hidden group cursor-pointer shadow-sm hover:shadow-lg hover:border-blue-300 transition">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/600x340/E2E8F0/0F172A?text=CRICKET+HIGHLIGHTS'" alt="Cricket" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-full bg-brand-accent text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                                <i data-lucide="play" class="w-5 h-5 fill-white ml-0.5"></i>
+                            </div>
+                        </div>
+                        <span class="absolute bottom-2.5 right-2.5 bg-slate-900/90 text-white text-[11px] font-bold px-2 py-0.5 rounded">12:45</span>
+                    </div>
+                    <div class="p-4">
+                        <span class="text-[11px] font-extrabold uppercase text-brand-emerald">Match Highlights</span>
+                        <h3 class="font-bold text-sm text-brand-ink mt-1 group-hover:text-brand-royal transition">Extended Highlights: India vs Australia Super 8 Final Over Thriller</h3>
+                        <p class="text-xs text-brand-muted mt-1.5">1.4M views • 2 hours ago</p>
+                    </div>
+                </div>
+
+                <!-- Video Card 2 -->
+                <div onclick="openVideoPlayer('Tactical Cam: How High-Press Traps Dominated Weekend Football', '08:19 • Football Analysis')" class="min-w-[290px] sm:min-w-[330px] bg-brand-surface border border-brand-border rounded-2xl overflow-hidden group cursor-pointer shadow-sm hover:shadow-lg hover:border-blue-300 transition">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/600x340/E2E8F0/0F172A?text=TACTICAL+BREAKDOWN'" alt="Football" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-full bg-brand-accent text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                                <i data-lucide="play" class="w-5 h-5 fill-white ml-0.5"></i>
+                            </div>
+                        </div>
+                        <span class="absolute bottom-2.5 right-2.5 bg-slate-900/90 text-white text-[11px] font-bold px-2 py-0.5 rounded">08:19</span>
+                    </div>
+                    <div class="p-4">
+                        <span class="text-[11px] font-extrabold uppercase text-brand-royal">Tactical Board</span>
+                        <h3 class="font-bold text-sm text-brand-ink mt-1 group-hover:text-brand-royal transition">Tactical Cam: How High-Press Traps Dominated Weekend European Action</h3>
+                        <p class="text-xs text-brand-muted mt-1.5">420K views • 5 hours ago</p>
+                    </div>
+                </div>
+
+                <!-- Podcast Card 3 -->
+                <div onclick="openVideoPlayer('The Paddock Debrief Ep. 142: Inside F1 Aero Wars & Driver Market', '46:10 • Apex Original Podcast')" class="min-w-[290px] sm:min-w-[330px] bg-brand-surface border border-brand-border rounded-2xl overflow-hidden group cursor-pointer shadow-sm hover:shadow-lg hover:border-blue-300 transition">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="https://images.unsplash.com/photo-1504707748692-419802cf939d?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/600x340/E2E8F0/0F172A?text=F1+PODCAST'" alt="Motorsport" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-black/30 flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                                <i data-lucide="headphones" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <span class="absolute top-2.5 left-2.5 bg-amber-500 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded shadow-xs">PODCAST</span>
+                        <span class="absolute bottom-2.5 right-2.5 bg-slate-900/90 text-white text-[11px] font-bold px-2 py-0.5 rounded">46:10</span>
+                    </div>
+                    <div class="p-4">
+                        <span class="text-[11px] font-extrabold uppercase text-amber-600">Audio & Video Show</span>
+                        <h3 class="font-bold text-sm text-brand-ink mt-1 group-hover:text-brand-royal transition">The Paddock Debrief Ep. 142: Inside F1 Aero Wars & Driver Market</h3>
+                        <p class="text-xs text-brand-muted mt-1.5">Spotify & Apple Podcasts • Today</p>
+                    </div>
+                </div>
+
+                <!-- Video Card 4 -->
+                <div onclick="openVideoPlayer('Top 10 NBA Plays of the Night: Alley-Oops & Buzzer Beaters', '05:32 • NBA')" class="min-w-[290px] sm:min-w-[330px] bg-brand-surface border border-brand-border rounded-2xl overflow-hidden group cursor-pointer shadow-sm hover:shadow-lg hover:border-blue-300 transition">
+                    <div class="relative aspect-video overflow-hidden bg-slate-900">
+                        <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/600x340/E2E8F0/0F172A?text=NBA+TOP+10'" alt="Basketball" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-full bg-brand-accent text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                                <i data-lucide="play" class="w-5 h-5 fill-white ml-0.5"></i>
+                            </div>
+                        </div>
+                        <span class="absolute bottom-2.5 right-2.5 bg-slate-900/90 text-white text-[11px] font-bold px-2 py-0.5 rounded">05:32</span>
+                    </div>
+                    <div class="p-4">
+                        <span class="text-[11px] font-extrabold uppercase text-brand-accent">NBA Daily</span>
+                        <h3 class="font-bold text-sm text-brand-ink mt-1 group-hover:text-brand-royal transition">Top 10 NBA Plays of the Night: Poster Dunks & Logo Buzzer Beaters</h3>
+                        <p class="text-xs text-brand-muted mt-1.5">890K views • 6 hours ago</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== 7. PROFESSIONAL DAYLIGHT FOOTER ==================== -->
+    <footer class="bg-brand-surface border-t border-brand-border mt-16">
+        <div class="max-w-7xl mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-brand-border">
+                
+                <!-- Brand & Bio -->
+                <div class="lg:col-span-4 space-y-4">
+                    <a href="#" class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-brand-royal flex items-center justify-center">
+                            <i data-lucide="zap" class="w-4 h-4 text-white fill-white"></i>
+                        </div>
+                        <span class="font-display font-bold text-xl text-brand-ink">APEX<span class="text-brand-royal">SPORTS</span></span>
+                    </a>
+                    <p class="text-xs text-brand-muted leading-relaxed">
+                        Real-time telemetry, fearless sports journalism, and data-driven match centers across global cricket, football, motorsport, basketball, and tennis.
+                    </p>
+                    <div class="flex items-center gap-3 pt-1">
+                        <a href="#" class="w-9 h-9 rounded-full bg-brand-subtle border border-brand-border hover:border-brand-royal hover:text-brand-royal flex items-center justify-center text-brand-muted transition"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+                        <a href="#" class="w-9 h-9 rounded-full bg-brand-subtle border border-brand-border hover:border-brand-royal hover:text-brand-royal flex items-center justify-center text-brand-muted transition"><i data-lucide="youtube" class="w-4 h-4"></i></a>
+                        <a href="#" class="w-9 h-9 rounded-full bg-brand-subtle border border-brand-border hover:border-brand-royal hover:text-brand-royal flex items-center justify-center text-brand-muted transition"><i data-lucide="instagram" class="w-4 h-4"></i></a>
+                    </div>
+                </div>
+
+                <!-- Quick Sports Links -->
+                <div class="lg:col-span-2 space-y-2.5 text-xs">
+                    <h4 class="font-extrabold text-brand-ink uppercase tracking-wider mb-3">Sports</h4>
+                    <ul class="space-y-2 text-brand-muted font-medium">
+                        <li><a href="#news-section" onclick="filterNews('CRICKET')" class="hover:text-brand-royal transition">ICC & IPL Cricket</a></li>
+                        <li><a href="#news-section" onclick="filterNews('FOOTBALL')" class="hover:text-brand-royal transition">Premier League</a></li>
+                        <li><a href="#news-section" onclick="filterNews('FOOTBALL')" class="hover:text-brand-royal transition">UEFA Champions League</a></li>
+                        <li><a href="#news-section" onclick="filterNews('NBA')" class="hover:text-brand-royal transition">NBA Basketball</a></li>
+                        <li><a href="#news-section" onclick="filterNews('MOTORSPORT')" class="hover:text-brand-royal transition">Formula 1 World</a></li>
+                    </ul>
+                </div>
+
+                <!-- Editorial & Company -->
+                <div class="lg:col-span-2 space-y-2.5 text-xs">
+                    <h4 class="font-extrabold text-brand-ink uppercase tracking-wider mb-3">Editorial</h4>
+                    <ul class="space-y-2 text-brand-muted font-medium">
+                        <li><a href="#videos-section" class="hover:text-brand-royal transition">Apex Podcasts</a></li>
+                        <li><a href="#standings-section" class="hover:text-brand-royal transition">Live Standings</a></li>
+                        <li><a href="#" class="hover:text-brand-royal transition">Data & Telemetry API</a></li>
+                        <li><a href="#" class="hover:text-brand-royal transition">Editorial Standards</a></li>
+                        <li><a href="#" class="hover:text-brand-royal transition">Advertise With Us</a></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter Signup -->
+                <div class="lg:col-span-4 space-y-3">
+                    <h4 class="font-extrabold text-brand-ink text-xs uppercase tracking-wider">The Morning Briefing</h4>
+                    <p class="text-xs text-brand-muted">Get overnight scores, tactical breakdowns, and transfer news delivered at 7:00 AM daily.</p>
+                    <form id="newsletter-form" class="flex gap-2">
+                        <input type="email" id="newsletter-email" required placeholder="Enter your email address" 
+                            class="flex-1 bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-xl px-3.5 py-2.5 text-xs text-brand-ink">
+                        <button type="submit" class="bg-brand-royal hover:bg-blue-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shrink-0 shadow-xs cursor-pointer">
+                            Subscribe
+                        </button>
+                    </form>
+                    <p id="newsletter-feedback" class="text-xs text-brand-emerald hidden font-semibold">You're on the list! Check your inbox for tomorrow's edition.</p>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-brand-muted">
+                <p>© 2026 ApexSports Media Network. All rights reserved.</p>
+                <div class="flex gap-5 font-medium">
+                    <a href="#" class="hover:text-brand-ink">Privacy Policy</a>
+                    <a href="#" class="hover:text-brand-ink">Terms of Service</a>
+                    <a href="#" class="hover:text-brand-ink">Cookie Preferences</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== LIGHT ARTICLE PREVIEW MODAL ==================== -->
+    <div id="article-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 bg-brand-surface/95 backdrop-blur border-b border-brand-border px-6 py-4 flex items-center justify-between">
+                <span id="modal-category" class="text-xs font-extrabold uppercase tracking-wider text-brand-royal">CATEGORY</span>
+                <button onclick="closeArticleModal()" class="p-1.5 rounded-lg bg-brand-subtle hover:bg-slate-200 text-brand-ink transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <h2 id="modal-title" class="font-display text-2xl sm:text-3xl font-bold text-brand-ink leading-tight"></h2>
+                <div id="modal-meta" class="text-xs text-brand-muted flex items-center gap-3 pb-2 border-b border-brand-border"></div>
+                <img id="modal-image" src="" alt="Article Banner" class="w-full h-60 object-cover rounded-xl border border-brand-border">
+                <div id="modal-body" class="text-sm text-slate-700 leading-relaxed space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LIVE TV / VIDEO MODAL ==================== -->
+    <div id="media-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
+            <div class="px-5 py-3.5 border-b border-brand-border flex items-center justify-between bg-brand-subtle">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand-accent animate-ping"></span>
+                    <h3 id="media-modal-title" class="font-bold text-sm text-brand-ink">APEX SPORTS LIVE 1 HD</h3>
+                </div>
+                <button onclick="closeMediaModal()" class="p-1.5 rounded-lg bg-brand-surface border border-brand-border text-brand-ink hover:bg-slate-100 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="aspect-video bg-slate-900 flex flex-col items-center justify-center p-8 text-center relative">
+                <div class="w-16 h-16 rounded-full bg-brand-accent/20 border border-brand-accent flex items-center justify-center mb-4">
+                    <i data-lucide="radio" class="w-8 h-8 text-brand-accent animate-pulse"></i>
+                </div>
+                <h4 id="media-stream-heading" class="font-display text-xl font-bold text-white mb-2">Live Broadcast Feed Ready</h4>
+                <p id="media-stream-sub" class="text-xs text-slate-300 max-w-md mb-5">4K HDR Multi-Angle Telemetry Stream • English & Stadium Ambient Audio</p>
+                <div class="flex gap-3">
+                    <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs text-emerald-400 font-semibold">● 60 FPS Ultra Low Latency</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SIGN IN / JOIN MODAL ==================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-brand-border pb-3">
+                <h3 id="auth-modal-title" class="font-display font-bold text-lg text-brand-ink">Sign In to ApexSports</h3>
+                <button onclick="closeAuthModal()" class="p-1.5 rounded-lg bg-brand-subtle text-brand-ink hover:bg-slate-200 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-brand-muted">Personalize your live score ticker, follow favorite teams, and unlock ad-free tactical breakdowns.</p>
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-brand-ink mb-1">Email Address</label>
+                    <input type="email" required placeholder="you@example.com" class="w-full bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-xl px-3.5 py-2 text-xs text-brand-ink">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-brand-ink mb-1">Password</label>
+                    <input type="password" required placeholder="••••••••" class="w-full bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-xl px-3.5 py-2 text-xs text-brand-ink">
+                </div>
+                <button type="submit" class="w-full bg-brand-royal hover:bg-blue-800 text-white font-bold text-xs py-2.5 rounded-xl transition shadow-sm cursor-pointer">Continue</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+    <script>
+        // --- 1. LIVE TICKER DATA ---
+        const tickerMatches = [
+            { sport: 'CRICKET', league: 'T20 INTL', status: 'LIVE • 18.2 OV', t1: 'IND', s1: '178/4', t2: 'AUS', s2: '194/6', live: true },
+            { sport: 'FOOTBALL', league: 'PREMIER LEAGUE', status: "LIVE • 74'", t1: 'ARS', s1: '2', t2: 'MCI', s2: '2', live: true },
+            { sport: 'BASKETBALL', league: 'NBA', status: 'Q4 • 02:14', t1: 'LAL', s1: '112', t2: 'BOS', s2: '109', live: true },
+            { sport: 'TENNIS', league: 'ATP FINALS', status: 'SET 3 • LIVE', t1: 'ALCARAZ', s1: '6 4 5', t2: 'SINNER', s2: '4 6 4', live: true },
+            { sport: 'CRICKET', league: 'TEST SERIES', status: 'STUMPS DAY 2', t1: 'ENG', s1: '342', t2: 'SA', s2: '189/4', live: false },
+            { sport: 'FOOTBALL', league: 'LA LIGA', status: 'FT', t1: 'RMA', s1: '3', t2: 'BAR', s2: '1', live: false }
+        ];
+
+        function renderTicker(filter = 'ALL') {
+            const container = document.getElementById('ticker-container');
+            const filtered = filter === 'ALL' ? tickerMatches : tickerMatches.filter(m => m.sport === filter);
+            
+            container.innerHTML = filtered.map(m => `
+                <div class="shrink-0 bg-brand-subtle/70 hover:bg-blue-50/70 border border-brand-border rounded-xl px-3 py-1.5 min-w-[175px] transition cursor-pointer">
+                    <div class="flex items-center justify-between text-[10px] font-extrabold mb-1">
+                        <span class="text-brand-muted">${m.league}</span>
+                        <span class="${m.live ? 'text-brand-accent flex items-center gap-1' : 'text-slate-500'}">
+                            ${m.live ? '<span class="w-1.5 h-1.5 rounded-full bg-brand-accent animate-pulse"></span>' : ''}
+                            ${m.status}
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-bold text-brand-ink">
+                        <span>${m.t1}</span>
+                        <span class="font-display">${m.s1}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-semibold text-brand-muted">
+                        <span>${m.t2}</span>
+                        <span class="font-display">${m.s2}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterTicker(sport) {
+            document.querySelectorAll('.ticker-pill').forEach(btn => {
+                if (btn.dataset.tickerFilter === sport) {
+                    btn.className = 'ticker-pill active bg-brand-ink text-white text-xs font-semibold px-3 py-1 rounded-full transition cursor-pointer';
+                } else {
+                    btn.className = 'ticker-pill bg-brand-subtle hover:bg-slate-200 text-brand-muted text-xs font-semibold px-3 py-1 rounded-full transition cursor-pointer';
+                }
+            });
+            renderTicker(sport);
+        }
+
+        // --- 2. LIVE MATCH CENTER WIDGET ---
+        const matchCenterData = {
+            cricket: {
+                tournament: 'ICC T20 Champions Series • Super 8',
+                t1Code: 'IND', t1Name: 'India', t1Sub: '1st Innings • Target 195', t1Score: '178/4', t1Overs: '18.2 Overs (CRR 9.71)',
+                t2Code: 'AUS', t2Name: 'Australia', t2Sub: 'Completed', t2Score: '194/6', t2Overs: '20.0 Overs',
+                status: 'India need 17 runs in 10 balls',
+                prob1Label: 'IND 68%', prob2Label: 'AUS 32%', probWidth: '68%',
+                badge: '18.2 • SIX!',
+                commentary: 'Starc misses the yorker, Suryakumar flicks it effortlessly over deep square leg for 88m!'
+            },
+            football: {
+                tournament: 'Premier League • Matchweek 16',
+                t1Code: 'ARS', t1Name: 'Arsenal', t1Sub: 'xG: 2.14 • Possession 54%', t1Score: '2', t1Overs: "Saka 22', Ødegaard 61'",
+                t2Code: 'MCI', t2Name: 'Man City', t2Sub: 'xG: 1.88 • Possession 46%', t2Score: '2', t2Overs: "Haaland 14', 69'",
+                status: "74' • High-Tempo Deadlock at Emirates",
+                prob1Label: 'ARS 41%', prob2Label: 'MCI 36%', probWidth: '53%',
+                badge: "74' • CHANCE",
+                commentary: 'Martinelli cuts inside on his right foot and forces a fingertip save from Ederson!'
+            }
+        };
+
+        let activeMatchKey = 'cricket';
+
+        function switchMatchCenter(key) {
+            activeMatchKey = key;
+            const d = matchCenterData[key];
+            document.getElementById('mc-tournament').textContent = d.tournament;
+            document.getElementById('mc-team1-code').textContent = d.t1Code;
+            document.getElementById('mc-team1-name').textContent = d.t1Name;
+            document.getElementById('mc-team1-sub').textContent = d.t1Sub;
+            document.getElementById('mc-team1-score').textContent = d.t1Score;
+            document.getElementById('mc-team1-overs').textContent = d.t1Overs;
+
+            document.getElementById('mc-team2-code').textContent = d.t2Code;
+            document.getElementById('mc-team2-name').textContent = d.t2Name;
+            document.getElementById('mc-team2-sub').textContent = d.t2Sub;
+            document.getElementById('mc-team2-score').textContent = d.t2Score;
+            document.getElementById('mc-team2-overs').textContent = d.t2Overs;
+
+            document.getElementById('mc-status-text').textContent = d.status;
+            document.getElementById('mc-prob1-label').textContent = d.prob1Label;
+            document.getElementById('mc-prob2-label').textContent = d.prob2Label;
+            document.getElementById('mc-prob-bar').style.width = d.probWidth;
+            document.getElementById('mc-ball-badge').textContent = d.badge;
+            document.getElementById('mc-commentary').textContent = d.commentary;
+
+            // Button styling
+            document.getElementById('mc-btn-cricket').className = key === 'cricket'
+                ? 'px-3 py-1 rounded-md font-bold bg-brand-surface text-brand-royal shadow-xs transition cursor-pointer'
+                : 'px-3 py-1 rounded-md font-semibold text-brand-muted hover:text-brand-ink transition cursor-pointer';
+            document.getElementById('mc-btn-football').className = key === 'football'
+                ? 'px-3 py-1 rounded-md font-bold bg-brand-surface text-brand-royal shadow-xs transition cursor-pointer'
+                : 'px-3 py-1 rounded-md font-semibold text-brand-muted hover:text-brand-ink transition cursor-pointer';
+        }
+
+        function simulateLiveBall() {
+            const playsCricket = [
+                { badge: '18.3 • FOUR!', score: '182/4', overs: '18.3 Overs (CRR 9.84)', status: 'India need 13 runs in 9 balls', p1: 'IND 76%', p2: 'AUS 24%', w: '76%', text: 'Guided past backward point with pure timing! Four runs to India.' },
+                { badge: '18.4 • 2 RUNS', score: '184/4', overs: '18.4 Overs (CRR 9.86)', status: 'India need 11 runs in 8 balls', p1: 'IND 81%', p2: 'AUS 19%', w: '81%', text: 'Hard running between the wickets! Hardik converts a single into two.' }
+            ];
+            const playsFootball = [
+                { badge: "78' • GOAL! 3-2", score: '3', overs: "Saka 22', Ødegaard 61', Rice 78'", status: "78' • Arsenal Take Late Lead!", p1: 'ARS 79%', p2: 'MCI 9%', w: '85%', text: 'Declan Rice thunderbolt from 22 yards into the top corner!' }
+            ];
+            const sample = activeMatchKey === 'cricket'
+                ? playsCricket[Math.floor(Math.random() * playsCricket.length)]
+                : playsFootball[0];
+
+            document.getElementById('mc-ball-badge').textContent = sample.badge;
+            document.getElementById('mc-team1-score').textContent = sample.score;
+            document.getElementById('mc-team1-overs').textContent = sample.overs;
+            document.getElementById('mc-status-text').textContent = sample.status;
+            document.getElementById('mc-prob1-label').textContent = sample.p1;
+            document.getElementById('mc-prob2-label').textContent = sample.p2;
+            document.getElementById('mc-prob-bar').style.width = sample.w;
+            document.getElementById('mc-commentary').textContent = sample.text;
+        }
+
+        // --- 3. ARTICLES DATA & MODAL ---
+        const articles = [
+            {
+                id: 0,
+                category: 'FOOTBALL',
+                tagColor: 'text-brand-accent bg-red-50 border-red-200',
+                title: 'Midnight Miracle at the Bernabéu: How a 94th-Minute Tactical Switch Shattered European Football History',
+                author: 'Marcus Vance',
+                time: '14 mins ago',
+                image: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1200&q=80',
+                summary: 'An inside look at the touchline data tablets, inverted full-back rotations, and nerves of steel that delivered a historic comeback.',
+                body: [
+                    'When the fourth official raised the electronic board showing six minutes of added time, few inside the stadium believed the tie could still be rescued. Yet on the touchline, the coaching staff had already spotted a critical fatigue pattern in the opposition’s double pivot.',
+                    'By pushing both full-backs into the half-spaces and overloading the far post with late midfield runners, the home side created three high-xG cutbacks inside 210 seconds. The decisive 94th-minute strike was the culmination of 19 consecutive passes without a single backward ball.',
+                    'Post-match GPS tracking revealed that the winning goalscorer covered 13.4 kilometers—his highest physical output of the entire European campaign.'
+                ]
+            },
+            {
+                id: 1,
+                category: 'MOTORSPORT',
+                tagColor: 'text-brand-royal bg-blue-50 border-blue-200',
+                title: 'Ferrari’s New Floor Upgrade Delivers 0.35s Gain in Silverstone Wind Tunnel Telemetry',
+                author: 'Elena Rostova',
+                time: '32 mins ago',
+                image: 'https://images.unsplash.com/photo-1504707748692-419802cf939d?auto=format&fit=crop&w=900&q=80',
+                summary: 'Re-profiled Venturi tunnels and revised sidepod undercuts eliminate high-speed porpoising ahead of the triple-header.',
+                body: [
+                    'Maranello’s aerodynamic department has spent the past six weeks refining the floor edge winglet geometry to stabilize downforce through fast sweeping corners like Copse and Maggotts.',
+                    'Initial simulator correlation indicates a 0.35-second per lap advantage on medium-fuel runs, alongside noticeably lower rear tire thermal degradation.'
+                ]
+            },
+            {
+                id: 2,
+                category: 'CRICKET',
+                tagColor: 'text-brand-emerald bg-emerald-50 border-emerald-200',
+                title: 'Bumrah’s Death-Over Mastery: Why Batters Have a 41% False-Shot Rate Against His Reverse Dip',
+                author: 'Siddharth Menon',
+                time: '1 hr ago',
+                image: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=900&q=80',
+                summary: 'Ball-tracking seam axis data shows how late seam presentation disguises his slower ball until 4 meters from the crease.',
+                body: [
+                    'In an era of 220+ T20 totals and reinforced willow blades, maintaining an economy rate under 6.20 in overs 16 through 20 borders on statistical impossibility.',
+                    'Hawk-Eye seam-axis metrics reveal that Jasprit Bumrah releases his off-cutter with an identical wrist angle to his 144 km/h toe-crushing yorker, robbing batters of crucial reaction milliseconds.'
+                ]
+            },
+            {
+                id: 3,
+                category: 'NBA',
+                tagColor: 'text-amber-700 bg-amber-50 border-amber-200',
+                title: 'Wembanyama Records Historic 5x5 Triple-Double as Spurs Stun Western Conference Leaders',
+                author: 'Devon Brooks',
+                time: '2 hrs ago',
+                image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=900&q=80',
+                summary: '34 points, 15 rebounds, 8 assists, 6 blocks, and 5 steals in 36 electric minutes of two-way dominance.',
+                body: [
+                    'Opposing guards simply stopped driving into the paint by the third quarter. Victor Wembanyama altered 14 shots at the rim while knocking down five three-pointers off the dribble.',
+                    'San Antonio’s defensive rating jumped by 24 points whenever their 7-foot-4 franchise centerpiece anchored the backline.'
+                ]
+            },
+            {
+                id: 4,
+                category: 'CRICKET',
+                tagColor: 'text-brand-emerald bg-emerald-50 border-emerald-200',
+                title: 'Inside the IPL Mega Auction War Rooms: How AI Matchup Models Value Middle-Order Spin Hitters',
+                author: 'Rohan Kulkarni',
+                time: '3 hrs ago',
+                image: 'https://images.unsplash.com/photo-1624526267942-ab0ff8a3e972?auto=format&fit=crop&w=900&q=80',
+                summary: 'Franchise analysts are prioritizing boundary percentage against wrist spin between overs 7 and 15 above raw averages.',
+                body: [
+                    'Gone are the days of bidding purely on career strike rates. Modern franchise war rooms deploy live Monte Carlo simulations that calculate win-probability added per ball against specific bowling archetypes.'
+                ]
+            },
+            {
+                id: 5,
+                category: 'FOOTBALL',
+                tagColor: 'text-brand-accent bg-red-50 border-red-200',
+                title: 'January Window Intel: Three Premier League Clubs Trigger Release Clauses Early',
+                author: 'Liam O’Connor',
+                time: '4 hrs ago',
+                image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80',
+                summary: 'Sporting directors are moving aggressively before New Year’s Day to beat PSR accounting deadlines.',
+                body: [
+                    'With fixture congestion peaking over the festive period, top-four contenders have already lodged formal paperwork to activate buy-out clauses for two La Liga midfielders and a Bundesliga center-back.'
+                ]
+            }
+        ];
+
+        let currentNewsCat = 'ALL';
+        let currentSearchQuery = '';
+
+        function renderNewsGrid() {
+            const grid = document.getElementById('news-grid');
+            const displayArticles = articles.slice(1).filter(art => {
+                const matchesCat = currentNewsCat === 'ALL' || art.category === currentNewsCat;
+                const q = currentSearchQuery.toLowerCase();
+                const matchesQuery = !q || art.title.toLowerCase().includes(q) || art.summary.toLowerCase().includes(q) || art.category.toLowerCase().includes(q);
+                return matchesCat && matchesQuery;
+            });
+
+            if (displayArticles.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-brand-surface border border-brand-border rounded-2xl p-8 text-center text-brand-muted text-sm shadow-xs">No articles match your filter. Try resetting the category or search term.</div>`;
+                return;
+            }
+
+            grid.innerHTML = displayArticles.map(art => `
+                <article onclick="openArticleModal(${art.id})" class="bg-brand-surface border border-brand-border hover:border-blue-300 rounded-2xl overflow-hidden flex flex-col group cursor-pointer transition shadow-sm hover:shadow-lg">
+                    <div class="aspect-[16/10] overflow-hidden relative bg-slate-100">
+                        <img src="${art.image}" onerror="this.src='https://placehold.co/600x380/E2E8F0/0F172A?text=APEX+SPORTS+NEWS'" alt="${art.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 bg-white/95 backdrop-blur border px-2.5 py-1 rounded text-[10px] font-extrabold uppercase tracking-wider shadow-xs ${art.tagColor}">${art.category}</span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-brand-ink group-hover:text-brand-royal transition leading-snug mb-2">
+                                ${art.title}
+                            </h3>
+                            <p class="text-xs text-brand-muted line-clamp-2 leading-relaxed mb-4">
+                                ${art.summary}
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-brand-border flex items-center justify-between text-[11px] text-brand-muted">
+                            <span>By <strong class="text-brand-ink">${art.author}</strong></span>
+                            <span>${art.time}</span>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function filterNews(cat) {
+            currentNewsCat = cat;
+            document.querySelectorAll('.news-tab').forEach(btn => {
+                if (btn.dataset.newsCat === cat) {
+                    btn.className = 'news-tab bg-brand-royal text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition shadow-xs cursor-pointer';
+                } else {
+                    btn.className = 'news-tab bg-brand-surface border border-brand-border hover:bg-brand-subtle text-brand-muted text-xs font-semibold px-3.5 py-1.5 rounded-full transition cursor-pointer';
+                }
+            });
+            renderNewsGrid();
+        }
+
+        // --- 4. STANDINGS & FIXTURES WIDGET ---
+        const leagueData = {
+            EPL: {
+                diffLabel: 'GD',
+                rows: [
+                    { pos: 1, team: 'Liverpool', p: 16, diff: '+22', pts: 39, zone: 'ucl' },
+                    { pos: 2, team: 'Arsenal', p: 16, diff: '+19', pts: 35, zone: 'ucl' },
+                    { pos: 3, team: 'Chelsea', p: 16, diff: '+16', pts: 34, zone: 'ucl' },
+                    { pos: 4, team: 'Man City', p: 16, diff: '+11', pts: 30, zone: 'ucl' },
+                    { pos: 5, team: 'Aston Villa', p: 16, diff: '+4', pts: 28, zone: 'uel' }
+                ],
+                fixtures: [
+                    { match: 'Chelsea vs Brentford', time: 'Sun, 00:30 IST' },
+                    { match: 'Man City vs Man United', time: 'Sun, 22:00 IST' }
+                ]
+            },
+            IPL: {
+                diffLabel: 'NRR',
+                rows: [
+                    { pos: 1, team: 'Kolkata Knight Riders', p: 14, diff: '+1.428', pts: 20, zone: 'ucl' },
+                    { pos: 2, team: 'Sunrisers Hyderabad', p: 14, diff: '+0.414', pts: 17, zone: 'ucl' },
+                    { pos: 3, team: 'Rajasthan Royals', p: 14, diff: '+0.273', pts: 17, zone: 'ucl' },
+                    { pos: 4, team: 'Royal Challengers', p: 14, diff: '+0.459', pts: 14, zone: 'ucl' },
+                    { pos: 5, team: 'Chennai Super Kings', p: 14, diff: '+0.392', pts: 14, zone: 'none' }
+                ],
+                fixtures: [
+                    { match: 'IND vs SA • 1st T20I', time: 'Tomorrow, 19:30 IST' },
+                    { match: 'AUS vs ENG • Ashes Warmup', time: 'Wed, 05:30 IST' }
+                ]
+            },
+            NBA: {
+                diffLabel: 'PCT',
+                rows: [
+                    { pos: 1, team: 'Oklahoma City Thunder', p: 24, diff: '.792', pts: '19-5', zone: 'ucl' },
+                    { pos: 2, team: 'Dallas Mavericks', p: 25, diff: '.680', pts: '17-8', zone: 'ucl' },
+                    { pos: 3, team: 'Houston Rockets', p: 25, diff: '.640', pts: '16-9', zone: 'ucl' },
+                    { pos: 4, team: 'San Antonio Spurs', p: 24, diff: '.583', pts: '14-10', zone: 'ucl' },
+                    { pos: 5, team: 'Denver Nuggets', p: 23, diff: '.565', pts: '13-10', zone: 'uel' }
+                ],
+                fixtures: [
+                    { match: 'Warriors @ Mavericks', time: 'Tomorrow, 07:00 IST' },
+                    { match: 'Nuggets @ Clippers', time: 'Tomorrow, 09:00 IST' }
+                ]
+            }
+        };
+
+        function switchLeague(code) {
+            const data = leagueData[code];
+            document.getElementById('col-diff-label').textContent = data.diffLabel;
+
+            document.querySelectorAll('.league-tab').forEach(btn => {
+                btn.className = 'league-tab py-1.5 rounded-lg text-xs font-semibold text-brand-muted hover:text-brand-ink transition cursor-pointer';
+            });
+            document.getElementById(`league-btn-${code}`).className = 'league-tab py-1.5 rounded-lg text-xs font-bold bg-brand-surface text-brand-royal shadow-xs transition cursor-pointer';
+
+            document.getElementById('standings-tbody').innerHTML = data.rows.map(r => `
+                <tr class="hover:bg-blue-50/50 transition">
+                    <td class="py-2.5 font-extrabold ${r.zone === 'ucl' ? 'text-brand-emerald' : 'text-brand-muted'}">${r.pos}</td>
+                    <td class="py-2.5 font-bold text-brand-ink">${r.team}</td>
+                    <td class="py-2.5 text-center text-brand-muted font-medium">${r.p}</td>
+                    <td class="py-2.5 text-center text-slate-600 font-mono text-[11px]">${r.diff}</td>
+                    <td class="py-2.5 text-right font-display font-bold text-brand-ink">${r.pts}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('fixtures-list').innerHTML = data.fixtures.map(f => `
+                <div class="bg-brand-surface border border-brand-border rounded-xl px-3 py-2 flex items-center justify-between text-xs shadow-2xs">
+                    <span class="font-bold text-brand-ink">${f.match}</span>
+                    <span class="text-[11px] text-brand-muted font-semibold">${f.time}</span>
+                </div>
+            `).join('');
+        }
+
+        // --- 5. MODALS & INTERACTIVE HELPERS ---
+        function openArticleModal(id) {
+            const art = articles.find(a => a.id === id) || articles[0];
+            document.getElementById('modal-category').textContent = art.category;
+            document.getElementById('modal-title').textContent = art.title;
+            document.getElementById('modal-meta').innerHTML = `<span>By <strong class="text-brand-ink">${art.author}</strong></span><span>•</span><span>${art.time}</span>`;
+            document.getElementById('modal-image').src = art.image;
+            document.getElementById('modal-body').innerHTML = art.body.map(p => `<p>${p}</p>`).join('');
+            document.getElementById('article-modal').classList.remove('hidden');
+        }
+
+        function closeArticleModal() {
+            document.getElementById('article-modal').classList.add('hidden');
+        }
+
+        function openLiveStreamModal() {
+            document.getElementById('media-modal-title').textContent = 'APEX SPORTS LIVE TV • CHANNEL 1 HD';
+            document.getElementById('media-stream-heading').textContent = 'Live Simulcast: IND vs AUS & Premier League Whiparound';
+            document.getElementById('media-stream-sub').textContent = '4K HDR Multi-Angle Telemetry Stream • English Commentary';
+            document.getElementById('media-modal').classList.remove('hidden');
+        }
+
+        function openVideoPlayer(title, subtitle) {
+            document.getElementById('media-modal-title').textContent = 'APEX STUDIOS PLAYER';
+            document.getElementById('media-stream-heading').textContent = title;
+            document.getElementById('media-stream-sub').textContent = subtitle;
+            document.getElementById('media-modal').classList.remove('hidden');
+        }
+
+        function closeMediaModal() {
+            document.getElementById('media-modal').classList.add('hidden');
+        }
+
+        function openAuthModal(mode) {
+            document.getElementById('auth-modal-title').textContent = mode === 'Sign In' ? 'Sign In to ApexSports' : 'Join ApexSports+ Free';
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            closeAuthModal();
+        }
+
+        function scrollVideos(offset) {
+            document.getElementById('video-carousel').scrollBy({ left: offset, behavior: 'smooth' });
+        }
+
+        function votePoll(idx) {
+            const percentages = [
+                ['45%', '37%', '18%'],
+                ['43%', '39%', '18%'],
+                ['43%', '38%', '19%']
+            ][idx];
+            const names = ['Erling Haaland', 'Kylian Mbappé', 'Harry Kane'];
+            document.getElementById('poll-options').innerHTML = names.map((name, i) => `
+                <div class="w-full px-3 py-1.5 rounded-lg bg-brand-surface border ${i === idx ? 'border-brand-royal text-brand-royal font-bold bg-blue-50/40' : 'border-brand-border text-brand-muted font-medium'} flex justify-between">
+                    <span>${name} ${i === idx ? '✓' : ''}</span><span>${percentages[i]}</span>
+                </div>
+            `).join('');
+        }
+
+        // --- INITIALIZATION & EVENT LISTENERS ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderTicker('ALL');
+            renderNewsGrid();
+            switchLeague('EPL');
+
+            // Mobile Menu Toggle
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('mobile-nav').classList.toggle('hidden');
+            });
+
+            // Global Search Filtering
+            ['global-search', 'mobile-search'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', (e) => {
+                        currentSearchQuery = e.target.value;
+                        renderNewsGrid();
+                    });
+                }
+            });
+
+            // Newsletter Form
+            document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                document.getElementById('newsletter-email').value = '';
+                document.getElementById('newsletter-feedback').classList.remove('hidden');
+            });
+
+            // Close modals on Escape key or backdrop click
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeArticleModal();
+                    closeMediaModal();
+                    closeAuthModal();
+                }
+            });
+            document.getElementById('article-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'article-modal') closeArticleModal();
+            });
+            document.getElementById('media-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'media-modal') closeMediaModal();
+            });
+            document.getElementById('auth-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'auth-modal') closeAuthModal();
+            });
+        });
+    </script>
+</body>
+</html>

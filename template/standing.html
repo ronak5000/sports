@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APEX SPORTS | Leagues, Standings & Stats Hub</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            canvas: '#F8FAFC',
+                            surface: '#FFFFFF',
+                            subtle: '#F1F5F9',
+                            border: '#E2E8F0',
+                            ink: '#0F172A',
+                            secondary: '#475569',
+                            muted: '#64748B',
+                            royal: '#1D4ED8',
+                            emerald: '#059669',
+                            crimson: '#DC2626',
+                            amber: '#D97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Enforce tabular numerals across standings, scores, and leaderboards */
+        .tabular-nums-data {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="bg-brand-canvas text-brand-ink font-sans antialiased selection:bg-brand-royal selection:text-white">
+
+    <!-- ==================== 1. STICKY TOP NAVIGATION BAR ==================== -->
+    <header class="bg-brand-surface/95 backdrop-blur-md border-b border-brand-border sticky top-0 z-40 shadow-2xs">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo & Primary Navigation -->
+            <div class="flex items-center gap-8">
+                <a href="index.html" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-royal to-blue-800 flex items-center justify-center shadow-md shadow-blue-600/20 group-hover:scale-105 transition">
+                        <i data-lucide="zap" class="w-5 h-5 text-white fill-white"></i>
+                    </div>
+                    <div class="font-display font-bold text-xl tracking-tight text-brand-ink">
+                        APEX<span class="text-brand-royal">SPORTS</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-1">
+                    <a href="index.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-secondary hover:text-brand-ink hover:bg-brand-subtle transition">Home</a>
+                    <a href="scores.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-secondary hover:text-brand-ink hover:bg-brand-subtle transition">Live Scores</a>
+                    <a href="news.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-secondary hover:text-brand-ink hover:bg-brand-subtle transition">News</a>
+                    <a href="standings.html" class="px-3 py-2 rounded-lg text-sm font-bold text-brand-royal bg-blue-50">Standings</a>
+                    <a href="teams.html" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-secondary hover:text-brand-ink hover:bg-brand-subtle transition">Teams</a>
+                </nav>
+            </div>
+
+            <!-- Right Controls: Quick Search, Live TV, Auth Links, Mobile Menu -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="relative hidden sm:block">
+                    <i data-lucide="search" class="w-4 h-4 text-brand-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input id="quick-search-input" type="text" placeholder="Filter club, player, country..."
+                        class="bg-brand-subtle border border-brand-border focus:bg-white focus:border-brand-royal focus:outline-none rounded-full pl-9 pr-4 py-1.5 text-xs text-brand-ink placeholder:text-brand-muted w-44 lg:w-60 transition">
+                </div>
+
+                <!-- Live TV Broadcast Trigger -->
+                <button onclick="openLiveTvModal()" class="flex items-center gap-1.5 bg-brand-crimson hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-xs transition cursor-pointer">
+                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                    <span>LIVE TV</span>
+                    <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+                </button>
+
+                <!-- Auth Links -->
+                <div class="hidden xl:flex items-center gap-2 pl-2 border-l border-brand-border text-xs">
+                    <a href="auth.html" class="font-semibold text-brand-secondary hover:text-brand-ink px-2.5 py-1.5 rounded-lg hover:bg-brand-subtle transition">Sign In</a>
+                    <a href="auth.html" class="font-bold bg-brand-royal hover:bg-blue-800 text-white px-3.5 py-1.5 rounded-full transition shadow-2xs">Join</a>
+                </div>
+
+                <!-- Mobile Menu Toggle -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg bg-brand-subtle border border-brand-border text-brand-ink hover:bg-slate-200 cursor-pointer" aria-label="Toggle Menu">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-nav" class="hidden md:hidden bg-brand-surface border-t border-brand-border px-4 py-3 space-y-2.5 shadow-lg">
+            <input id="mobile-search-input" type="text" placeholder="Filter club, player, country..." class="w-full bg-brand-subtle border border-brand-border rounded-lg px-3 py-2 text-xs text-brand-ink">
+            <div class="grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+                <a href="index.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Home</a>
+                <a href="scores.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Live Scores</a>
+                <a href="news.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">News</a>
+                <a href="standings.html" class="bg-blue-50 border border-blue-200 py-2 rounded-lg text-brand-royal font-bold">Standings</a>
+                <a href="teams.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Teams</a>
+                <a href="auth.html" class="bg-brand-subtle py-2 rounded-lg text-brand-ink">Sign In</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 2. LEAGUE SELECTOR BAR & HERO HEADER ==================== -->
+    <section class="bg-brand-surface border-b border-brand-border">
+        <div class="max-w-7xl mx-auto px-4 py-5 space-y-4">
+            <!-- Top Row: Title, Season Badge, Last Updated Timestamp -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-brand-ink tracking-tight">
+                            Leagues, Standings & Stats Hub
+                        </h1>
+                        <span id="league-season-badge" class="bg-blue-50 border border-blue-200 text-brand-royal text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+                            2026/27 SEASON
+                        </span>
+                    </div>
+                    <p id="league-subtitle" class="text-xs sm:text-sm text-brand-secondary mt-1">
+                        Official table standings, form streaks, statistical leaders, and upcoming fixtures.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2 text-xs text-brand-muted bg-brand-subtle border border-brand-border px-3 py-1.5 rounded-xl self-start md:self-auto tabular-nums-data">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-brand-royal"></i>
+                    <span>Updated: <strong class="text-brand-ink">Dec 7, 2026 • 22:35 IST</strong></span>
+                </div>
+            </div>
+
+            <!-- League Switcher Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                <button onclick="selectLeague('EPL')" data-league="EPL" class="league-pill bg-brand-royal text-white text-xs font-bold px-4 py-2 rounded-full shadow-2xs transition cursor-pointer shrink-0">
+                    Premier League
+                </button>
+                <button onclick="selectLeague('IPL')" data-league="IPL" class="league-pill bg-brand-subtle hover:bg-slate-200 text-brand-secondary text-xs font-semibold px-4 py-2 rounded-full transition cursor-pointer shrink-0">
+                    IPL / T20 League
+                </button>
+                <button onclick="selectLeague('NBA_EAST')" data-league="NBA_EAST" class="league-pill bg-brand-subtle hover:bg-slate-200 text-brand-secondary text-xs font-semibold px-4 py-2 rounded-full transition cursor-pointer shrink-0">
+                    NBA Eastern Conference
+                </button>
+                <button onclick="selectLeague('NBA_WEST')" data-league="NBA_WEST" class="league-pill bg-brand-subtle hover:bg-slate-200 text-brand-secondary text-xs font-semibold px-4 py-2 rounded-full transition cursor-pointer shrink-0">
+                    NBA Western Conference
+                </button>
+                <button onclick="selectLeague('ATP')" data-league="ATP" class="league-pill bg-brand-subtle hover:bg-slate-200 text-brand-secondary text-xs font-semibold px-4 py-2 rounded-full transition cursor-pointer shrink-0">
+                    ATP World Tour Rankings
+                </button>
+            </div>
+
+            <!-- Zone Legend Strip -->
+            <div id="zone-legend" class="flex flex-wrap items-center gap-4 pt-2 border-t border-brand-border text-[11px] font-semibold text-brand-secondary">
+                <!-- Populated dynamically per league -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. MAIN SPLIT WORKSPACE ==================== -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT COLUMN (8 Cols): Interactive Standings Table + Quick-Inspect Card -->
+            <div class="lg:col-span-8 space-y-6">
+                <div class="bg-brand-surface border border-brand-border rounded-2xl shadow-xs overflow-hidden">
+                    <!-- Table Toolbar -->
+                    <div class="px-5 py-4 border-b border-brand-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-brand-subtle/50">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="table" class="w-4 h-4 text-brand-royal"></i>
+                            <h2 id="standings-table-title" class="font-display font-bold text-base sm:text-lg text-brand-ink">
+                                Premier League Table
+                            </h2>
+                        </div>
+                        <div class="flex items-center gap-2 text-[11px] text-brand-muted">
+                            <span>Click any row to inspect • Click headers to sort</span>
+                        </div>
+                    </div>
+
+                    <!-- Responsive Standings Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse tabular-nums-data">
+                            <thead id="standings-thead" class="bg-brand-subtle border-b border-brand-border text-[11px] uppercase tracking-wider text-brand-muted font-bold">
+                                <!-- Populated dynamically -->
+                            </thead>
+                            <tbody id="standings-tbody" class="divide-y divide-brand-border text-xs sm:text-[13px]">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Interactive Team / Player Quick-Inspect Drawer Card -->
+                <div id="quick-inspect-card" class="bg-brand-surface border border-brand-border rounded-2xl p-5 sm:p-6 shadow-sm transition">
+                    <!-- Populated dynamically when a row is clicked or on initial load -->
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN (4 Cols): Stat Leaderboards + Fixtures & Results Feed -->
+            <aside class="lg:col-span-4 space-y-6">
+
+                <!-- Widget 1: Top Performers / Stat Leaders -->
+                <div class="bg-brand-surface border border-brand-border rounded-2xl p-5 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-brand-border pb-3">
+                        <h2 class="font-display font-bold text-lg text-brand-ink flex items-center gap-2">
+                            <i data-lucide="award" class="w-5 h-5 text-brand-amber"></i>
+                            Stat Leaders
+                        </h2>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-royal bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                            Season Highs
+                        </span>
+                    </div>
+
+                    <!-- Category Tabs -->
+                    <div id="stat-category-tabs" class="grid grid-cols-3 gap-1.5 bg-brand-subtle p-1 rounded-xl border border-brand-border text-[11px]">
+                        <!-- Populated dynamically per league -->
+                    </div>
+
+                    <!-- Leaders List -->
+                    <div id="stat-leaders-list" class="space-y-3.5 tabular-nums-data">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Widget 2: Upcoming Fixtures & Recent Results Feed -->
+                <div class="bg-brand-surface border border-brand-border rounded-2xl p-5 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-brand-border pb-3">
+                        <h2 class="font-display font-bold text-lg text-brand-ink flex items-center gap-2">
+                            <i data-lucide="calendar" class="w-5 h-5 text-brand-royal"></i>
+                            Schedule & Results
+                        </h2>
+                        <a href="scores.html" class="text-xs font-bold text-brand-royal hover:underline flex items-center gap-0.5">
+                            Live Center <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+
+                    <!-- Filter Pills: All / Upcoming / Results -->
+                    <div class="flex items-center gap-1.5 text-xs">
+                        <button onclick="setFixtureFilter('ALL')" data-fixture-filter="ALL" class="fixture-pill bg-brand-ink text-white font-bold px-3 py-1 rounded-lg transition cursor-pointer">All</button>
+                        <button onclick="setFixtureFilter('UPCOMING')" data-fixture-filter="UPCOMING" class="fixture-pill bg-brand-subtle hover:bg-slate-200 text-brand-secondary font-semibold px-3 py-1 rounded-lg transition cursor-pointer">Upcoming</button>
+                        <button onclick="setFixtureFilter('RESULT')" data-fixture-filter="RESULT" class="fixture-pill bg-brand-subtle hover:bg-slate-200 text-brand-secondary font-semibold px-3 py-1 rounded-lg transition cursor-pointer">Results</button>
+                    </div>
+
+                    <!-- Fixtures & Results List -->
+                    <div id="league-fixtures-list" class="space-y-2.5 tabular-nums-data">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- ==================== 4. DAYLIGHT FOOTER ==================== -->
+    <footer class="bg-brand-surface border-t border-brand-border mt-14">
+        <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-brand-secondary">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-base text-brand-ink">APEX<span class="text-brand-royal">SPORTS</span></span>
+                <span>• Official League Tables & Analytics</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-5 font-semibold">
+                <a href="index.html" class="hover:text-brand-royal transition">Home</a>
+                <a href="scores.html" class="hover:text-brand-royal transition">Live Scores</a>
+                <a href="news.html" class="hover:text-brand-royal transition">News</a>
+                <a href="standings.html" class="text-brand-royal font-bold">Standings</a>
+                <a href="teams.html" class="hover:text-brand-royal transition">Teams</a>
+                <a href="auth.html" class="hover:text-brand-royal transition">Sign In</a>
+            </div>
+            <p class="text-[11px] text-brand-muted">© 2026 ApexSports Media Network. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- ==================== LIVE TV BROADCAST MODAL ==================== -->
+    <div id="livetv-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-2xs flex items-center justify-center p-4">
+        <div class="bg-brand-surface border border-brand-border rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
+            <div class="px-5 py-3.5 border-b border-brand-border flex items-center justify-between bg-brand-subtle">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand-crimson animate-ping"></span>
+                    <h3 class="font-bold text-sm text-brand-ink">APEX SPORTS LIVE 1 HD • BROADCAST FEED</h3>
+                </div>
+                <button onclick="closeLiveTvModal()" class="p-1.5 rounded-lg bg-brand-surface border border-brand-border text-brand-ink hover:bg-slate-100 cursor-pointer" aria-label="Close Live TV">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="aspect-video bg-slate-900 flex flex-col items-center justify-center p-8 text-center">
+                <div class="w-16 h-16 rounded-full bg-brand-crimson/20 border border-brand-crimson flex items-center justify-center mb-4">
+                    <i data-lucide="radio" class="w-8 h-8 text-brand-crimson animate-pulse"></i>
+                </div>
+                <h4 class="font-display text-xl font-bold text-white mb-2">Championship Coverage & Standings Whiparound</h4>
+                <p class="text-xs text-slate-300 max-w-md mb-5">4K HDR Studio Stream • Real-Time Table Impact & Match Telemetry</p>
+                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs text-emerald-400 font-semibold">● 60 FPS Ultra Low Latency</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+    <script>
+        /**
+         * Comprehensive dataset covering Premier League, IPL / T20 League,
+         * NBA Eastern Conference, NBA Western Conference, and ATP World Tour Rankings.
+         */
+        const leaguesDataset = {
+            EPL: {
+                name: 'Premier League Table',
+                seasonBadge: '2026/27 SEASON',
+                subtitle: 'Top-flight English football standings, goal difference, recent form, and European qualification zones.',
+                type: 'FOOTBALL',
+                zones: [
+                    { color: 'bg-brand-emerald', label: '1–4: UEFA Champions League' },
+                    { color: 'bg-brand-royal', label: '5: Europa League' },
+                    { color: 'bg-brand-amber', label: '6: Conference League' },
+                    { color: 'bg-brand-crimson', label: '18–20: Relegation Zone' }
+                ],
+                headers: [
+                    { key: 'pos', label: '#', align: 'text-left', sortable: true },
+                    { key: 'name', label: 'Club', align: 'text-left', sortable: false },
+                    { key: 'p', label: 'P', align: 'text-center', sortable: true },
+                    { key: 'w', label: 'W', align: 'text-center', sortable: true },
+                    { key: 'd', label: 'D', align: 'text-center', sortable: true },
+                    { key: 'l', label: 'L', align: 'text-center', sortable: true },
+                    { key: 'gf', label: 'GF', align: 'text-center', sortable: true },
+                    { key: 'ga', label: 'GA', align: 'text-center', sortable: true },
+                    { key: 'gd', label: 'GD', align: 'text-center', sortable: true },
+                    { key: 'pts', label: 'Pts', align: 'text-right', sortable: true },
+                    { key: 'form', label: 'Form', align: 'text-right', sortable: false }
+                ],
+                rows: [
+                    { id: 'liv', pos: 1, code: 'LIV', name: 'Liverpool', p: 16, w: 13, d: 1, l: 2, gf: 38, ga: 14, gd: 24, pts: 40, form: ['W', 'W', 'W', 'D', 'W'], zone: 'ucl', lastResult: 'W 3-1 vs Fulham', nextFixture: 'vs Tottenham (Dec 13)', keyMetric: '2.38 Goals/Game' },
+                    { id: 'ars', pos: 2, code: 'ARS', name: 'Arsenal', p: 16, w: 11, d: 3, l: 2, gf: 34, ga: 15, gd: 19, pts: 36, form: ['W', 'D', 'W', 'W', 'D'], zone: 'ucl', lastResult: 'D 2-2 vs Liverpool', nextFixture: 'vs Everton (Dec 14)', keyMetric: '10 Clean Sheets' },
+                    { id: 'che', pos: 3, code: 'CHE', name: 'Chelsea', p: 16, w: 10, d: 4, l: 2, gf: 33, ga: 18, gd: 15, pts: 34, form: ['W', 'W', 'D', 'W', 'L'], zone: 'ucl', lastResult: 'L 1-2 vs Brighton', nextFixture: 'vs Brentford (Dec 13)', keyMetric: '59.4% Possession' },
+                    { id: 'mci', pos: 4, code: 'MCI', name: 'Manchester City', p: 16, w: 9, d: 3, l: 4, gf: 31, ga: 20, gd: 11, pts: 30, form: ['L', 'W', 'D', 'L', 'W'], zone: 'ucl', lastResult: 'W 2-0 vs Crystal Palace', nextFixture: 'vs Man United (Dec 14)', keyMetric: '64.1% Possession' },
+                    { id: 'avl', pos: 5, code: 'AVL', name: 'Aston Villa', p: 16, w: 8, d: 4, l: 4, gf: 25, ga: 21, gd: 4, pts: 28, form: ['D', 'W', 'L', 'W', 'W'], zone: 'uel', lastResult: 'W 2-1 vs Southampton', nextFixture: 'vs Nottm Forest (Dec 14)', keyMetric: '14 Set-Piece Goals' },
+                    { id: 'new', pos: 6, code: 'NEW', name: 'Newcastle United', p: 16, w: 7, d: 5, l: 4, gf: 23, ga: 19, gd: 4, pts: 26, form: ['W', 'D', 'D', 'L', 'W'], zone: 'uecl', lastResult: 'W 1-0 vs Leicester', nextFixture: 'vs Ipswich (Dec 15)', keyMetric: '88.2% Pass Acc.' },
+                    { id: 'bha', pos: 7, code: 'BHA', name: 'Brighton & Hove Albion', p: 16, w: 7, d: 4, l: 5, gf: 26, ga: 23, gd: 3, pts: 25, form: ['L', 'D', 'W', 'L', 'W'], zone: 'none', lastResult: 'W 2-1 vs Chelsea', nextFixture: 'vs West Ham (Dec 14)', keyMetric: '31.4 Counter Attacks' },
+                    { id: 'mun', pos: 8, code: 'MUN', name: 'Manchester United', p: 16, w: 6, d: 4, l: 6, gf: 20, ga: 21, gd: -1, pts: 22, form: ['D', 'L', 'W', 'D', 'L'], zone: 'none', lastResult: 'L 0-1 vs Wolves', nextFixture: '@ Man City (Dec 14)', keyMetric: '1.38 xG/Match' }
+                ],
+                statCategories: [
+                    { key: 'GOALS', label: 'Top Scorers' },
+                    { key: 'ASSISTS', label: 'Assists' },
+                    { key: 'CLEANSHEETS', label: 'Clean Sheets' }
+                ],
+                stats: {
+                    GOALS: [
+                        { rank: 1, name: 'Erling Haaland', team: 'MCI', val: 16, max: 18, unit: 'Goals' },
+                        { rank: 2, name: 'Mohamed Salah', team: 'LIV', val: 14, max: 18, unit: 'Goals' },
+                        { rank: 3, name: 'Cole Palmer', team: 'CHE', val: 12, max: 18, unit: 'Goals' },
+                        { rank: 4, name: 'Bukayo Saka', team: 'ARS', val: 10, max: 18, unit: 'Goals' },
+                        { rank: 5, name: 'Alexander Isak', team: 'NEW', val: 9, max: 18, unit: 'Goals' }
+                    ],
+                    ASSISTS: [
+                        { rank: 1, name: 'Bukayo Saka', team: 'ARS', val: 9, max: 11, unit: 'Ast' },
+                        { rank: 2, name: 'Mohamed Salah', team: 'LIV', val: 8, max: 11, unit: 'Ast' },
+                        { rank: 3, name: 'Antonee Robinson', team: 'FUL', val: 7, max: 11, unit: 'Ast' },
+                        { rank: 4, name: 'Cole Palmer', team: 'CHE', val: 6, max: 11, unit: 'Ast' },
+                        { rank: 5, name: 'Martin Ødegaard', team: 'ARS', val: 6, max: 11, unit: 'Ast' }
+                    ],
+                    CLEANSHEETS: [
+                        { rank: 1, name: 'Alisson Becker', team: 'LIV', val: 9, max: 11, unit: 'CS' },
+                        { rank: 2, name: 'David Raya', team: 'ARS', val: 8, max: 11, unit: 'CS' },
+                        { rank: 3, name: 'Nick Pope', team: 'NEW', val: 6, max: 11, unit: 'CS' },
+                        { rank: 4, name: 'Robert Sánchez', team: 'CHE', val: 5, max: 11, unit: 'CS' },
+                        { rank: 5, name: 'Ederson', team: 'MCI', val: 5, max: 11, unit: 'CS' }
+                    ]
+                },
+                fixtures: [
+                    { id: 'f1', type: 'UPCOMING', date: 'Sat, Dec 13', teams: 'Chelsea vs Brentford', meta: '20:30 IST • Stamford Bridge' },
+                    { id: 'f2', type: 'UPCOMING', date: 'Sun, Dec 14', teams: 'Man City vs Man United', meta: '22:00 IST • Etihad Stadium' },
+                    { id: 'f3', type: 'RESULT', date: 'Sun, Dec 7', teams: 'Arsenal 2 - 2 Liverpool', meta: 'FT • Emirates Stadium' },
+                    { id: 'f4', type: 'RESULT', date: 'Sat, Dec 6', teams: 'Brighton 2 - 1 Chelsea', meta: 'FT • Amex Stadium' }
+                ]
+            },
+
+            IPL: {
+                name: 'IPL / T20 League Standings',
+                seasonBadge: '2026 T20 SEASON',
+                subtitle: 'Franchise standings ranked by points and Net Run Rate (NRR), top run-scorers, and wicket-takers.',
+                type: 'CRICKET',
+                zones: [
+                    { color: 'bg-brand-emerald', label: '1–2: Qualifier 1 Spot' },
+                    { color: 'bg-brand-royal', label: '3–4: Eliminator Playoffs' },
+                    { color: 'bg-brand-crimson', label: '9–10: Eliminated Zone' }
+                ],
+                headers: [
+                    { key: 'pos', label: '#', align: 'text-left', sortable: true },
+                    { key: 'name', label: 'Franchise', align: 'text-left', sortable: false },
+                    { key: 'p', label: 'P', align: 'text-center', sortable: true },
+                    { key: 'w', label: 'W', align: 'text-center', sortable: true },
+                    { key: 'l', label: 'L', align: 'text-center', sortable: true },
+                    { key: 'nr', label: 'NR', align: 'text-center', sortable: true },
+                    { key: 'pts', label: 'Pts', align: 'text-right', sortable: true },
+                    { key: 'nrr', label: 'NRR', align: 'text-right', sortable: true },
+                    { key: 'form', label: 'Form', align: 'text-right', sortable: false }
+                ],
+                rows: [
+                    { id: 'kkr', pos: 1, code: 'KKR', name: 'Kolkata Knight Riders', p: 14, w: 10, l: 3, nr: 1, pts: 21, nrr: 1.428, form: ['W', 'W', 'W', 'L', 'W'], zone: 'ucl', lastResult: 'W by 8 wkts vs RR', nextFixture: 'Qualifier 1 (Venue TBD)', keyMetric: '214 Avg 1st Inn' },
+                    { id: 'srh', pos: 2, code: 'SRH', name: 'Sunrisers Hyderabad', p: 14, w: 9, l: 5, nr: 0, pts: 18, nrr: 0.614, form: ['W', 'L', 'W', 'W', 'W'], zone: 'ucl', lastResult: 'W by 4 wkts vs PBKS', nextFixture: 'Qualifier 1 (Venue TBD)', keyMetric: '10.6 Powerplay RR' },
+                    { id: 'mi', pos: 3, code: 'MI', name: 'Mumbai Indians', p: 14, w: 8, l: 6, nr: 0, pts: 16, nrr: 0.459, form: ['W', 'W', 'L', 'W', 'L'], zone: 'uel', lastResult: 'L by 18 runs vs CSK', nextFixture: 'Eliminator Match', keyMetric: '6.42 Death Econ.' },
+                    { id: 'csk', pos: 4, code: 'CSK', name: 'Chennai Super Kings', p: 14, w: 8, l: 6, nr: 0, pts: 16, nrr: 0.392, form: ['L', 'W', 'W', 'L', 'W'], zone: 'uel', lastResult: 'W by 18 runs vs MI', nextFixture: 'Eliminator Match', keyMetric: '8.74 Spin Economy' },
+                    { id: 'rr', pos: 5, code: 'RR', name: 'Rajasthan Royals', p: 14, w: 7, l: 7, nr: 0, pts: 14, nrr: 0.112, form: ['L', 'L', 'W', 'L', 'W'], zone: 'none', lastResult: 'W by 5 wkts vs DC', nextFixture: 'Season Concluded', keyMetric: '188.5 Chase Avg' },
+                    { id: 'rcb', pos: 6, code: 'RCB', name: 'Royal Challengers', p: 14, w: 6, l: 8, nr: 0, pts: 12, nrr: -0.184, form: ['W', 'L', 'L', 'W', 'L'], zone: 'none', lastResult: 'L by 6 wkts vs SRH', nextFixture: 'Season Concluded', keyMetric: '158.2 Strike Rate' }
+                ],
+                statCategories: [
+                    { key: 'RUNS', label: 'Orange Cap' },
+                    { key: 'WICKETS', label: 'Purple Cap' },
+                    { key: 'SR', label: 'Strike Rate' }
+                ],
+                stats: {
+                    RUNS: [
+                        { rank: 1, name: 'Virat Kohli', team: 'RCB', val: 684, max: 750, unit: 'Runs' },
+                        { rank: 2, name: 'Travis Head', team: 'SRH', val: 612, max: 750, unit: 'Runs' },
+                        { rank: 3, name: 'Suryakumar Yadav', team: 'MI', val: 578, max: 750, unit: 'Runs' },
+                        { rank: 4, name: 'Ruturaj Gaikwad', team: 'CSK', val: 546, max: 750, unit: 'Runs' },
+                        { rank: 5, name: 'Sunil Narine', team: 'KKR', val: 498, max: 750, unit: 'Runs' }
+                    ],
+                    WICKETS: [
+                        { rank: 1, name: 'Jasprit Bumrah', team: 'MI', val: 24, max: 28, unit: 'Wkts' },
+                        { rank: 2, name: 'Varun Chakaravarthy', team: 'KKR', val: 21, max: 28, unit: 'Wkts' },
+                        { rank: 3, name: 'Matheesha Pathirana', team: 'CSK', val: 19, max: 28, unit: 'Wkts' },
+                        { rank: 4, name: 'T Natarajan', team: 'SRH', val: 18, max: 28, unit: 'Wkts' },
+                        { rank: 5, name: 'Yuzvendra Chahal', team: 'RR', val: 17, max: 28, unit: 'Wkts' }
+                    ],
+                    SR: [
+                        { rank: 1, name: 'Abhishek Sharma', team: 'SRH', val: 196.4, max: 210, unit: 'SR' },
+                        { rank: 2, name: 'Heinrich Klaasen', team: 'SRH', val: 184.2, max: 210, unit: 'SR' },
+                        { rank: 3, name: 'Sunil Narine', team: 'KKR', val: 179.8, max: 210, unit: 'SR' },
+                        { rank: 4, name: 'Suryakumar Yadav', team: 'MI', val: 174.5, max: 210, unit: 'SR' }
+                    ]
+                },
+                fixtures: [
+                    { id: 'i1', type: 'UPCOMING', date: 'Tue, Dec 8', teams: 'KKR vs SRH • Qualifier 1', meta: '19:30 IST • Eden Gardens' },
+                    { id: 'i2', type: 'UPCOMING', date: 'Wed, Dec 9', teams: 'MI vs CSK • Eliminator', meta: '19:30 IST • Wankhede Stadium' },
+                    { id: 'i3', type: 'RESULT', date: 'Sun, Dec 7', teams: 'CSK won by 18 runs vs MI', meta: 'Completed • 20 Overs' }
+                ]
+            },
+
+            NBA_EAST: {
+                name: 'NBA Eastern Conference Standings',
+                seasonBadge: '2026/27 REGULAR SEASON',
+                subtitle: 'Eastern Conference win-loss records, games behind leaders, streaks, and playoff positioning.',
+                type: 'NBA',
+                zones: [
+                    { color: 'bg-brand-emerald', label: '1–6: Guaranteed Playoff Berth' },
+                    { color: 'bg-brand-amber', label: '7–10: Play-In Tournament' }
+                ],
+                headers: [
+                    { key: 'pos', label: '#', align: 'text-left', sortable: true },
+                    { key: 'name', label: 'Team', align: 'text-left', sortable: false },
+                    { key: 'w', label: 'W', align: 'text-center', sortable: true },
+                    { key: 'l', label: 'L', align: 'text-center', sortable: true },
+                    { key: 'pct', label: 'PCT', align: 'text-center', sortable: true },
+                    { key: 'gb', label: 'GB', align: 'text-center', sortable: true },
+                    { key: 'home', label: 'Home', align: 'text-center', sortable: false },
+                    { key: 'away', label: 'Away', align: 'text-center', sortable: false },
+                    { key: 'streak', label: 'Strk', align: 'text-right', sortable: false },
+                    { key: 'l10', label: 'L10', align: 'text-right', sortable: false }
+                ],
+                rows: [
+                    { id: 'bos', pos: 1, code: 'BOS', name: 'Boston Celtics', w: 19, l: 5, pct: 0.792, gb: 0.0, home: '11-2', away: '8-3', streak: 'W5', l10: '8-2', zone: 'ucl', lastResult: 'W 121-108 vs Bucks', nextFixture: '@ Lakers (Dec 8)', keyMetric: '120.4 Off Rating' },
+                    { id: 'cle', pos: 2, code: 'CLE', name: 'Cleveland Cavaliers', w: 18, l: 6, pct: 0.750, gb: 1.0, home: '11-2', away: '7-4', streak: 'W3', l10: '7-3', zone: 'ucl', lastResult: 'W 115-102 vs Heat', nextFixture: 'vs Magic (Dec 8)', keyMetric: '108.1 Def Rating' },
+                    { id: 'nyk', pos: 3, code: 'NYK', name: 'New York Knicks', w: 15, l: 9, pct: 0.625, gb: 4.0, home: '9-4', away: '6-5', streak: 'L1', l10: '6-4', zone: 'ucl', lastResult: 'L 106-112 vs Pacers', nextFixture: 'vs Nets (Dec 9)', keyMetric: '14.2 2nd-Chance Pts' },
+                    { id: 'orl', pos: 4, code: 'ORL', name: 'Orlando Magic', w: 14, l: 10, pct: 0.583, gb: 5.0, home: '9-3', away: '5-7', streak: 'W2', l10: '6-4', zone: 'ucl', lastResult: 'W 110-99 vs Bulls', nextFixture: '@ Cavaliers (Dec 8)', keyMetric: '109.0 Def Rating' },
+                    { id: 'mil', pos: 5, code: 'MIL', name: 'Milwaukee Bucks', w: 13, l: 11, pct: 0.542, gb: 6.0, home: '8-5', away: '5-6', streak: 'L2', l10: '5-5', zone: 'ucl', lastResult: 'L 108-121 vs Celtics', nextFixture: 'vs Hawks (Dec 9)', keyMetric: '117.6 Off Rating' },
+                    { id: 'ind', pos: 6, code: 'IND', name: 'Indiana Pacers', w: 12, l: 12, pct: 0.500, gb: 7.0, home: '7-5', away: '5-7', streak: 'W1', l10: '5-5', zone: 'ucl', lastResult: 'W 112-106 vs Knicks', nextFixture: 'vs 76ers (Dec 9)', keyMetric: '102.4 Pace' },
+                    { id: 'mia', pos: 7, code: 'MIA', name: 'Miami Heat', w: 11, l: 12, pct: 0.478, gb: 7.5, home: '6-6', away: '5-6', streak: 'L1', l10: '5-5', zone: 'uel', lastResult: 'L 102-115 vs Cavaliers', nextFixture: 'vs Raptors (Dec 9)', keyMetric: '38.1% 3P Shooting' }
+                ],
+                statCategories: [
+                    { key: 'PPG', label: 'Points (PPG)' },
+                    { key: 'RPG', label: 'Rebounds (RPG)' },
+                    { key: 'APG', label: 'Assists (APG)' }
+                ],
+                stats: {
+                    PPG: [
+                        { rank: 1, name: 'Giannis Antetokounmpo', team: 'MIL', val: 31.4, max: 35, unit: 'PPG' },
+                        { rank: 2, name: 'Jayson Tatum', team: 'BOS', val: 29.1, max: 35, unit: 'PPG' },
+                        { rank: 3, name: 'Donovan Mitchell', team: 'CLE', val: 26.8, max: 35, unit: 'PPG' },
+                        { rank: 4, name: 'Jalen Brunson', team: 'NYK', val: 26.2, max: 35, unit: 'PPG' }
+                    ],
+                    RPG: [
+                        { rank: 1, name: 'Giannis Antetokounmpo', team: 'MIL', val: 12.1, max: 14, unit: 'RPG' },
+                        { rank: 2, name: 'Jarrett Allen', team: 'CLE', val: 10.6, max: 14, unit: 'RPG' },
+                        { rank: 3, name: 'Karl-Anthony Towns', team: 'NYK', val: 10.2, max: 14, unit: 'RPG' }
+                    ],
+                    APG: [
+                        { rank: 1, name: 'Trae Young', team: 'ATL', val: 11.3, max: 13, unit: 'APG' },
+                        { rank: 2, name: 'Tyrese Haliburton', team: 'IND', val: 9.4, max: 13, unit: 'APG' },
+                        { rank: 3, name: 'Darius Garland', team: 'CLE', val: 7.5, max: 13, unit: 'APG' }
+                    ]
+                },
+                fixtures: [
+                    { id: 'ne1', type: 'UPCOMING', date: 'Tue, Dec 8', teams: 'Orlando Magic @ Cleveland Cavaliers', meta: '05:30 IST • Rocket Mortgage FieldHouse' },
+                    { id: 'ne2', type: 'UPCOMING', date: 'Tue, Dec 8', teams: 'Boston Celtics @ LA Lakers', meta: '08:30 IST • Crypto.com Arena' },
+                    { id: 'ne3', type: 'RESULT', date: 'Mon, Dec 7', teams: 'Celtics 121 - 108 Bucks', meta: 'Final • TD Garden' }
+                ]
+            },
+
+            NBA_WEST: {
+                name: 'NBA Western Conference Standings',
+                seasonBadge: '2026/27 REGULAR SEASON',
+                subtitle: 'Western Conference standings, games behind leaders, streaks, and playoff positioning.',
+                type: 'NBA',
+                zones: [
+                    { color: 'bg-brand-emerald', label: '1–6: Guaranteed Playoff Berth' },
+                    { color: 'bg-brand-amber', label: '7–10: Play-In Tournament' }
+                ],
+                headers: [
+                    { key: 'pos', label: '#', align: 'text-left', sortable: true },
+                    { key: 'name', label: 'Team', align: 'text-left', sortable: false },
+                    { key: 'w', label: 'W', align: 'text-center', sortable: true },
+                    { key: 'l', label: 'L', align: 'text-center', sortable: true },
+                    { key: 'pct', label: 'PCT', align: 'text-center', sortable: true },
+                    { key: 'gb', label: 'GB', align: 'text-center', sortable: true },
+                    { key: 'home', label: 'Home', align: 'text-center', sortable: false },
+                    { key: 'away', label: 'Away', align: 'text-center', sortable: false },
+                    { key: 'streak', label: 'Strk', align: 'text-right', sortable: false },
+                    { key: 'l10', label: 'L10', align: 'text-right', sortable: false }
+                ],
+                rows: [
+                    { id: 'okc', pos: 1, code: 'OKC', name: 'Oklahoma City Thunder', w: 19, l: 5, pct: 0.792, gb: 0.0, home: '11-2', away: '8-3', streak: 'W4', l10: '8-2', zone: 'ucl', lastResult: 'W 119-103 vs Pelicans', nextFixture: 'vs Mavericks (Dec 9)', keyMetric: '105.4 Def Rating' },
+                    { id: 'dal', pos: 2, code: 'DAL', name: 'Dallas Mavericks', w: 17, l: 8, pct: 0.680, gb: 2.5, home: '10-3', away: '7-5', streak: 'W3', l10: '7-3', zone: 'ucl', lastResult: 'W 125-118 vs Suns', nextFixture: '@ Thunder (Dec 9)', keyMetric: '119.2 Off Rating' },
+                    { id: 'hou', pos: 3, code: 'HOU', name: 'Houston Rockets', w: 16, l: 9, pct: 0.640, gb: 3.5, home: '10-4', away: '6-5', streak: 'W2', l10: '7-3', zone: 'ucl', lastResult: 'W 117-111 vs Clippers', nextFixture: 'vs Warriors (Dec 10)', keyMetric: '48.2 Rebounds/Game' },
+                    { id: 'sas', pos: 4, code: 'SAS', name: 'San Antonio Spurs', w: 14, l: 10, pct: 0.583, gb: 5.0, home: '8-4', away: '6-6', streak: 'W1', l10: '6-4', zone: 'ucl', lastResult: 'W 113-105 vs Kings', nextFixture: '@ Timberwolves (Dec 9)', keyMetric: '6.8 Blocks/Game' },
+                    { id: 'lal', pos: 5, code: 'LAL', name: 'Los Angeles Lakers', w: 14, l: 11, pct: 0.560, gb: 5.5, home: '9-4', away: '5-7', streak: 'L1', l10: '5-5', zone: 'ucl', lastResult: 'L 111-114 vs Celtics', nextFixture: 'vs Celtics (Dec 8)', keyMetric: '54.1 Paint Pts/Game' },
+                    { id: 'den', pos: 6, code: 'DEN', name: 'Denver Nuggets', w: 13, l: 11, pct: 0.542, gb: 6.0, home: '8-5', away: '5-6', streak: 'L1', l10: '5-5', zone: 'ucl', lastResult: 'L 119-124 @ Warriors', nextFixture: 'vs Clippers (Dec 8)', keyMetric: '30.8 Assists/Game' }
+                ],
+                statCategories: [
+                    { key: 'PPG', label: 'Points (PPG)' },
+                    { key: 'RPG', label: 'Rebounds (RPG)' },
+                    { key: 'APG', label: 'Assists (APG)' }
+                ],
+                stats: {
+                    PPG: [
+                        { rank: 1, name: 'Luka Dončić', team: 'DAL', val: 30.2, max: 35, unit: 'PPG' },
+                        { rank: 2, name: 'Shai Gilgeous-Alexander', team: 'OKC', val: 29.8, max: 35, unit: 'PPG' },
+                        { rank: 3, name: 'Nikola Jokić', team: 'DEN', val: 28.9, max: 35, unit: 'PPG' },
+                        { rank: 4, name: 'Victor Wembanyama', team: 'SAS', val: 26.4, max: 35, unit: 'PPG' }
+                    ],
+                    RPG: [
+                        { rank: 1, name: 'Domantas Sabonis', team: 'SAC', val: 13.4, max: 15, unit: 'RPG' },
+                        { rank: 2, name: 'Nikola Jokić', team: 'DEN', val: 12.8, max: 15, unit: 'RPG' },
+                        { rank: 3, name: 'Anthony Davis', team: 'LAL', val: 11.7, max: 15, unit: 'RPG' }
+                    ],
+                    APG: [
+                        { rank: 1, name: 'Nikola Jokić', team: 'DEN', val: 10.4, max: 12, unit: 'APG' },
+                        { rank: 2, name: 'Luka Dončić', team: 'DAL', val: 8.6, max: 12, unit: 'APG' },
+                        { rank: 3, name: 'LeBron James', team: 'LAL', val: 8.2, max: 12, unit: 'APG' }
+                    ]
+                },
+                fixtures: [
+                    { id: 'nw1', type: 'UPCOMING', date: 'Tue, Dec 8', teams: 'LA Clippers @ Denver Nuggets', meta: '07:30 IST • Ball Arena' },
+                    { id: 'nw2', type: 'RESULT', date: 'Mon, Dec 7', teams: 'Warriors 124 - 119 Nuggets', meta: 'Final • Chase Center' },
+                    { id: 'nw3', type: 'RESULT', date: 'Mon, Dec 7', teams: 'Thunder 119 - 103 Pelicans', meta: 'Final • Paycom Center' }
+                ]
+            },
+
+            ATP: {
+                name: 'ATP World Tour Singles Rankings',
+                seasonBadge: 'PIF ATP RANKINGS • DEC 2026',
+                subtitle: 'Official men’s singles rankings, tour points, age, and weekly movement.',
+                type: 'TENNIS',
+                zones: [
+                    { color: 'bg-brand-emerald', label: 'Top 8: Year-End Finals Contention Zone' },
+                    { color: 'bg-brand-royal', label: 'Top 16: Grand Slam Seeded Zone' }
+                ],
+                headers: [
+                    { key: 'pos', label: 'Rank', align: 'text-left', sortable: true },
+                    { key: 'name', label: 'Player', align: 'text-left', sortable: false },
+                    { key: 'country', label: 'Country', align: 'text-center', sortable: false },
+                    { key: 'age', label: 'Age', align: 'text-center', sortable: true },
+                    { key: 'pts', label: 'Points', align: 'text-right', sortable: true },
+                    { key: 'move', label: 'Move', align: 'text-right', sortable: false }
+                ],
+                rows: [
+                    { id: 'sin', pos: 1, code: 'SIN', name: 'Jannik Sinner', country: 'ITA', age: 25, pts: 11240, move: '—', zone: 'ucl', lastResult: 'Finalist • ATP Finals', nextFixture: 'Australian Open Prep', keyMetric: '84.6% Hard Court Win' },
+                    { id: 'alc', pos: 2, code: 'ALC', name: 'Carlos Alcaraz', country: 'ESP', age: 23, pts: 9810, move: '—', zone: 'ucl', lastResult: 'Champion • ATP Finals', nextFixture: 'Australian Open Prep', keyMetric: '6 Tour Titles in 2026' },
+                    { id: 'zve', pos: 3, code: 'ZVE', name: 'Alexander Zverev', country: 'GER', age: 29, pts: 7450, move: '+1', zone: 'ucl', lastResult: 'SF • ATP Finals', nextFixture: 'United Cup', keyMetric: '71.4% 1st Serve In' },
+                    { id: 'med', pos: 4, code: 'MED', name: 'Daniil Medvedev', country: 'RUS', age: 30, pts: 6120, move: '-1', zone: 'ucl', lastResult: 'RR • ATP Finals', nextFixture: 'Adelaide International', keyMetric: '42 Hard Court Titles' },
+                    { id: 'fri', pos: 5, code: 'FRI', name: 'Taylor Fritz', country: 'USA', age: 29, pts: 5280, move: '+1', zone: 'ucl', lastResult: 'SF • ATP Finals', nextFixture: 'United Cup', keyMetric: '684 Aces in 2026' },
+                    { id: 'rub', pos: 6, code: 'RUB', name: 'Andrey Rublev', country: 'RUS', age: 29, pts: 4590, move: '—', zone: 'ucl', lastResult: 'QF • Paris Masters', nextFixture: 'Hong Kong Open', keyMetric: '78.2% Forehand Agg.' }
+                ],
+                statCategories: [
+                    { key: 'ACES', label: 'Season Aces' },
+                    { key: 'HOLD', label: 'Service Hold %' },
+                    { key: 'BREAK', label: 'Break %' }
+                ],
+                stats: {
+                    ACES: [
+                        { rank: 1, name: 'Taylor Fritz', team: 'USA', val: 684, max: 750, unit: 'Aces' },
+                        { rank: 2, name: 'Alexander Zverev', team: 'GER', val: 619, max: 750, unit: 'Aces' },
+                        { rank: 3, name: 'Jannik Sinner', team: 'ITA', val: 542, max: 750, unit: 'Aces' }
+                    ],
+                    HOLD: [
+                        { rank: 1, name: 'Jannik Sinner', team: 'ITA', val: 91.4, max: 100, unit: '%' },
+                        { rank: 2, name: 'Taylor Fritz', team: 'USA', val: 89.2, max: 100, unit: '%' },
+                        { rank: 3, name: 'Carlos Alcaraz', team: 'ESP', val: 87.9, max: 100, unit: '%' }
+                    ],
+                    BREAK: [
+                        { rank: 1, name: 'Carlos Alcaraz', team: 'ESP', val: 34.8, max: 45, unit: '%' },
+                        { rank: 2, name: 'Jannik Sinner', team: 'ITA', val: 33.5, max: 45, unit: '%' },
+                        { rank: 3, name: 'Daniil Medvedev', team: 'RUS', val: 29.1, max: 45, unit: '%' }
+                    ]
+                },
+                fixtures: [
+                    { id: 'a1', type: 'UPCOMING', date: 'Jan 2, 2027', teams: 'United Cup • Group Stage', meta: 'Perth & Sydney, Australia' },
+                    { id: 'a2', type: 'RESULT', date: 'Nov 22, 2026', teams: 'Alcaraz def. Sinner (ATP Finals)', meta: 'Final • Turin' }
+                ]
+            }
+        };
+
+        // --- APPLICATION STATE ---
+        let state = {
+            league: 'EPL',
+            sortKey: 'pos',
+            sortAsc: true,
+            search: '',
+            selectedRowId: 'liv',
+            statCategory: 'GOALS',
+            fixtureFilter: 'ALL'
+        };
+
+        // --- LEAGUE & FILTER ACTIONS ---
+        function selectLeague(leagueKey) {
+            state.league = leagueKey;
+            state.sortKey = 'pos';
+            state.sortAsc = true;
+
+            const league = leaguesDataset[leagueKey];
+            state.selectedRowId = league.rows[0]?.id || null;
+            state.statCategory = league.statCategories[0]?.key || null;
+
+            // Update active league pill style
+            document.querySelectorAll('.league-pill').forEach(btn => {
+                btn.className = btn.dataset.league === leagueKey
+                    ? 'league-pill bg-brand-royal text-white text-xs font-bold px-4 py-2 rounded-full shadow-2xs transition cursor-pointer shrink-0'
+                    : 'league-pill bg-brand-subtle hover:bg-slate-200 text-brand-secondary text-xs font-semibold px-4 py-2 rounded-full transition cursor-pointer shrink-0';
+            });
+
+            document.getElementById('league-season-badge').textContent = league.seasonBadge;
+            document.getElementById('league-subtitle').textContent = league.subtitle;
+            document.getElementById('standings-table-title').textContent = league.name;
+
+            renderZoneLegend();
+            renderStandingsTable();
+            renderQuickInspectCard();
+            renderStatTabsAndLeaders();
+            renderFixturesFeed();
+        }
+
+        function sortByColumn(key) {
+            if (state.sortKey === key) {
+                state.sortAsc = !state.sortAsc;
+            } else {
+                state.sortKey = key;
+                // Default descending for points/wins/goals, ascending for position
+                state.sortAsc = (key === 'pos' || key === 'gb' || key === 'l');
+            }
+            renderStandingsTable();
+        }
+
+        function inspectEntity(id) {
+            state.selectedRowId = id;
+            renderStandingsTable();
+            renderQuickInspectCard();
+        }
+
+        function setStatCategory(catKey) {
+            state.statCategory = catKey;
+            renderStatTabsAndLeaders();
+        }
+
+        function setFixtureFilter(filterKey) {
+            state.fixtureFilter = filterKey;
+            document.querySelectorAll('.fixture-pill').forEach(btn => {
+                btn.className = btn.dataset.fixtureFilter === filterKey
+                    ? 'fixture-pill bg-brand-ink text-white font-bold px-3 py-1 rounded-lg transition cursor-pointer'
+                    : 'fixture-pill bg-brand-subtle hover:bg-slate-200 text-brand-secondary font-semibold px-3 py-1 rounded-lg transition cursor-pointer';
+            });
+            renderFixturesFeed();
+        }
+
+        // --- RENDERERS ---
+        function renderZoneLegend() {
+            const league = leaguesDataset[state.league];
+            const el = document.getElementById('zone-legend');
+            el.innerHTML = league.zones.map(z => `
+                <span class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-xs ${z.color} inline-block"></span>
+                    <span>${z.label}</span>
+                </span>
+            `).join('');
+        }
+
+        function getZoneStripeClass(zone) {
+            if (zone === 'ucl') return 'border-l-4 border-l-brand-emerald';
+            if (zone === 'uel') return 'border-l-4 border-l-brand-royal';
+            if (zone === 'uecl') return 'border-l-4 border-l-brand-amber';
+            if (zone === 'rel') return 'border-l-4 border-l-brand-crimson';
+            return 'border-l-4 border-l-transparent';
+        }
+
+        function renderFormPills(formArr) {
+            if (!Array.isArray(formArr)) return '';
+            return `<div class="inline-flex items-center justify-end gap-1">${formArr.map(res => {
+                let cls = 'bg-slate-200 text-brand-secondary';
+                if (res === 'W') cls = 'bg-emerald-100 text-brand-emerald border border-emerald-200';
+                else if (res === 'L') cls = 'bg-red-100 text-brand-crimson border border-red-200';
+                else if (res === 'D') cls = 'bg-amber-100 text-brand-amber border border-amber-200';
+                return `<span class="w-5 h-5 rounded text-[10px] font-extrabold flex items-center justify-center ${cls}">${res}</span>`;
+            }).join('')}</div>`;
+        }
+
+        function renderStandingsTable() {
+            const league = leaguesDataset[state.league];
+            const thead = document.getElementById('standings-thead');
+            const tbody = document.getElementById('standings-tbody');
+
+            // Render Headers
+            thead.innerHTML = `<tr>${league.headers.map(h => {
+                const isSorted = state.sortKey === h.key;
+                const arrow = h.sortable
+                    ? `<span class="ml-1 inline-block text-[10px] ${isSorted ? 'text-brand-royal' : 'text-slate-400'}">${isSorted ? (state.sortAsc ? '▲' : '▼') : '⇅'}</span>`
+                    : '';
+                return `<th class="py-3 px-3 ${h.align} ${h.sortable ? 'cursor-pointer hover:text-brand-ink select-none' : ''}" ${h.sortable ? `onclick="sortByColumn('${h.key}')"` : ''}>${h.label}${arrow}</th>`;
+            }).join('')}</tr>`;
+
+            // Filter by search query
+            const q = state.search.trim().toLowerCase();
+            let rows = league.rows.filter(r => {
+                if (!q) return true;
+                return r.name.toLowerCase().includes(q)
+                    || (r.country && r.country.toLowerCase().includes(q))
+                    || r.code.toLowerCase().includes(q);
+            });
+
+            // Sort rows
+            rows = [...rows].sort((a, b) => {
+                const valA = a[state.sortKey];
+                const valB = b[state.sortKey];
+                if (typeof valA === 'number' && typeof valB === 'number') {
+                    return state.sortAsc ? valA - valB : valB - valA;
+                }
+                return 0;
+            });
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${league.headers.length}" class="py-8 text-center text-xs text-brand-muted">No clubs or players match "${state.search}".</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map(row => {
+                const isSelected = row.id === state.selectedRowId;
+                const stripe = getZoneStripeClass(row.zone);
+                const rowBg = isSelected ? 'bg-blue-50/70' : 'hover:bg-brand-subtle/70';
+
+                let cells = '';
+                if (league.type === 'FOOTBALL') {
+                    const gdFormatted = row.gd > 0 ? `+${row.gd}` : row.gd;
+                    cells = `
+                        <td class="py-3 px-3 font-extrabold text-brand-ink">${row.pos}</td>
+                        <td class="py-3 px-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-brand-subtle border border-brand-border flex items-center justify-center font-display font-bold text-[10px] text-brand-ink shrink-0">${row.code}</span>
+                                <span class="font-bold text-brand-ink">${row.name}</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-3 text-center text-brand-secondary font-medium">${row.p}</td>
+                        <td class="py-3 px-3 text-center text-brand-emerald font-bold">${row.w}</td>
+                        <td class="py-3 px-3 text-center text-brand-muted">${row.d}</td>
+                        <td class="py-3 px-3 text-center text-brand-crimson font-medium">${row.l}</td>
+                        <td class="py-3 px-3 text-center text-brand-secondary">${row.gf}</td>
+                        <td class="py-3 px-3 text-center text-brand-secondary">${row.ga}</td>
+                        <td class="py-3 px-3 text-center font-bold ${row.gd >= 0 ? 'text-brand-emerald' : 'text-brand-crimson'}">${gdFormatted}</td>
+                        <td class="py-3 px-3 text-right font-display font-extrabold text-brand-ink">${row.pts}</td>
+                        <td class="py-3 px-3 text-right">${renderFormPills(row.form)}</td>
+                    `;
+                } else if (league.type === 'CRICKET') {
+                    const nrrFormatted = row.nrr > 0 ? `+${row.nrr.toFixed(3)}` : row.nrr.toFixed(3);
+                    cells = `
+                        <td class="py-3 px-3 font-extrabold text-brand-ink">${row.pos}</td>
+                        <td class="py-3 px-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-brand-subtle border border-brand-border flex items-center justify-center font-display font-bold text-[10px] text-brand-ink shrink-0">${row.code}</span>
+                                <span class="font-bold text-brand-ink">${row.name}</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-3 text-center text-brand-secondary font-medium">${row.p}</td>
+                        <td class="py-3 px-3 text-center text-brand-emerald font-bold">${row.w}</td>
+                        <td class="py-3 px-3 text-center text-brand-crimson font-medium">${row.l}</td>
+                        <td class="py-3 px-3 text-center text-brand-muted">${row.nr}</td>
+                        <td class="py-3 px-3 text-right font-display font-extrabold text-brand-ink">${row.pts}</td>
+                        <td class="py-3 px-3 text-right font-semibold ${row.nrr >= 0 ? 'text-brand-emerald' : 'text-brand-crimson'}">${nrrFormatted}</td>
+                        <td class="py-3 px-3 text-right">${renderFormPills(row.form)}</td>
+                    `;
+                } else if (league.type === 'NBA') {
+                    cells = `
+                        <td class="py-3 px-3 font-extrabold text-brand-ink">${row.pos}</td>
+                        <td class="py-3 px-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-brand-subtle border border-brand-border flex items-center justify-center font-display font-bold text-[10px] text-brand-ink shrink-0">${row.code}</span>
+                                <span class="font-bold text-brand-ink">${row.name}</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-3 text-center text-brand-emerald font-bold">${row.w}</td>
+                        <td class="py-3 px-3 text-center text-brand-crimson font-medium">${row.l}</td>
+                        <td class="py-3 px-3 text-center font-bold text-brand-ink">${row.pct.toFixed(3).replace(/^0/, '')}</td>
+                        <td class="py-3 px-3 text-center text-brand-muted">${row.gb === 0 ? '—' : row.gb.toFixed(1)}</td>
+                        <td class="py-3 px-3 text-center text-brand-secondary">${row.home}</td>
+                        <td class="py-3 px-3 text-center text-brand-secondary">${row.away}</td>
+                        <td class="py-3 px-3 text-right font-bold ${row.streak.startsWith('W') ? 'text-brand-emerald' : 'text-brand-crimson'}">${row.streak}</td>
+                        <td class="py-3 px-3 text-right text-brand-secondary font-semibold">${row.l10}</td>
+                    `;
+                } else if (league.type === 'TENNIS') {
+                    const moveColor = row.move.startsWith('+') ? 'text-brand-emerald' : (row.move.startsWith('-') ? 'text-brand-crimson' : 'text-brand-muted');
+                    cells = `
+                        <td class="py-3 px-3 font-extrabold text-brand-ink">#${row.pos}</td>
+                        <td class="py-3 px-3 font-bold text-brand-ink">${row.name}</td>
+                        <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded bg-brand-subtle border border-brand-border text-[11px] font-bold text-brand-secondary">${row.country}</span></td>
+                        <td class="py-3 px-3 text-center text-brand-secondary">${row.age}</td>
+                        <td class="py-3 px-3 text-right font-display font-extrabold text-brand-royal">${row.pts.toLocaleString()}</td>
+                        <td class="py-3 px-3 text-right font-bold ${moveColor}">${row.move}</td>
+                    `;
+                }
+
+                return `<tr onclick="inspectEntity('${row.id}')" class="${stripe} ${rowBg} transition cursor-pointer">${cells}</tr>`;
+            }).join('');
+        }
+
+        function renderQuickInspectCard() {
+            const league = leaguesDataset[state.league];
+            const card = document.getElementById('quick-inspect-card');
+            const item = league.rows.find(r => r.id === state.selectedRowId) || league.rows[0];
+            if (!item) return;
+
+            card.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-brand-border">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center font-display font-extrabold text-brand-royal text-base">
+                            ${item.code}
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-royal">Quick Inspect</span>
+                                <span class="text-[11px] font-bold text-brand-muted">• Position #${item.pos}</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-brand-ink">${item.name}</h3>
+                        </div>
+                    </div>
+
+                    <a href="teams.html" class="inline-flex items-center gap-1.5 bg-brand-subtle hover:bg-blue-50 border border-brand-border hover:border-blue-200 text-brand-ink hover:text-brand-royal text-xs font-bold px-3.5 py-2 rounded-xl transition self-start sm:self-auto">
+                        <span>Full Profile & Roster</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-4 text-xs tabular-nums-data">
+                    <div class="bg-brand-subtle/70 border border-brand-border rounded-xl p-3.5">
+                        <div class="text-[10px] font-extrabold uppercase text-brand-muted mb-1">Recent Result</div>
+                        <div class="font-bold text-brand-ink">${item.lastResult}</div>
+                    </div>
+                    <div class="bg-brand-subtle/70 border border-brand-border rounded-xl p-3.5">
+                        <div class="text-[10px] font-extrabold uppercase text-brand-muted mb-1">Next Match / Event</div>
+                        <div class="font-bold text-brand-royal">${item.nextFixture}</div>
+                    </div>
+                    <div class="bg-brand-subtle/70 border border-brand-border rounded-xl p-3.5">
+                        <div class="text-[10px] font-extrabold uppercase text-brand-muted mb-1">Key Season Metric</div>
+                        <div class="font-bold text-brand-emerald">${item.keyMetric}</div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function renderStatTabsAndLeaders() {
+            const league = leaguesDataset[state.league];
+            const tabsContainer = document.getElementById('stat-category-tabs');
+            const listContainer = document.getElementById('stat-leaders-list');
+
+            tabsContainer.innerHTML = league.statCategories.map(cat => {
+                const active = cat.key === state.statCategory;
+                return `<button onclick="setStatCategory('${cat.key}')" class="py-1.5 px-2 rounded-lg font-bold transition cursor-pointer truncate ${active ? 'bg-brand-surface text-brand-royal shadow-2xs' : 'text-brand-secondary hover:text-brand-ink'}">${cat.label}</button>`;
+            }).join('');
+
+            const leaders = league.stats[state.statCategory] || [];
+            listContainer.innerHTML = leaders.map(item => {
+                const pct = Math.min(100, Math.round((item.val / item.max) * 100));
+                const badgeStyle = item.rank === 1
+                    ? 'bg-amber-100 text-brand-amber border-amber-200'
+                    : 'bg-brand-subtle text-brand-secondary border-brand-border';
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-5 h-5 rounded-md border font-display font-extrabold text-[11px] flex items-center justify-center shrink-0 ${badgeStyle}">${item.rank}</span>
+                                <span class="font-bold text-brand-ink truncate">${item.name}</span>
+                                <span class="text-[10px] font-bold text-brand-muted bg-brand-subtle px-1.5 py-0.5 rounded shrink-0">${item.team}</span>
+                            </div>
+                            <div class="font-display font-extrabold text-brand-ink shrink-0">
+                                ${item.val} <span class="text-[11px] font-semibold text-brand-muted">${item.unit}</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-brand-subtle overflow-hidden">
+                            <div class="h-full rounded-full bg-brand-royal transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderFixturesFeed() {
+            const league = leaguesDataset[state.league];
+            const container = document.getElementById('league-fixtures-list');
+
+            const filtered = league.fixtures.filter(f => {
+                if (state.fixtureFilter === 'ALL') return true;
+                return f.type === state.fixtureFilter;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="text-xs text-brand-muted py-4 text-center">No ${state.fixtureFilter.toLowerCase()} items for this league.</p>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(f => {
+                const isResult = f.type === 'RESULT';
+                const statusBadge = isResult
+                    ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-50 text-brand-emerald border border-emerald-200">Result</span>`
+                    : `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-blue-50 text-brand-royal border border-blue-200">Upcoming</span>`;
+
+                return `
+                    <a href="scores.html" class="block p-3 rounded-xl bg-brand-subtle/60 hover:bg-blue-50/60 border border-brand-border hover:border-blue-200 transition">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-[11px] font-bold text-brand-muted">${f.date}</span>
+                            ${statusBadge}
+                        </div>
+                        <div class="font-bold text-xs text-brand-ink">${f.teams}</div>
+                        <div class="text-[11px] text-brand-secondary mt-0.5">${f.meta}</div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        // --- MODALS & INITIALIZATION ---
+        function openLiveTvModal() {
+            document.getElementById('livetv-modal').classList.remove('hidden');
+        }
+        function closeLiveTvModal() {
+            document.getElementById('livetv-modal').classList.add('hidden');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            selectLeague('EPL');
+
+            // Mobile menu toggle
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('mobile-nav').classList.toggle('hidden');
+            });
+
+            // Search inputs
+            ['quick-search-input', 'mobile-search-input'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', (e) => {
+                        state.search = e.target.value;
+                        renderStandingsTable();
+                    });
+                }
+            });
+
+            // Close modal on Escape or backdrop click
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeLiveTvModal();
+            });
+            document.getElementById('livetv-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'livetv-modal') closeLiveTvModal();
+            });
+        });
+    </script>
+</body>
+</html>
